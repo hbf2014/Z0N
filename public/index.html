@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="so"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIGNAL Studio — Unbroken Mind</title>
+<style>
+@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}
+:root{--bg:#050507;--panel:#0e0e14;--line:#23232f;--ink:#f2f2f7;--mute:#9a9aae;--r:#ff3b4e;--g:#38ffa0;--b:#3b6bff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:20px 5vw 8px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+h1{font:400 clamp(30px,5vw,46px)/1 Anton;letter-spacing:2px;margin:0;text-shadow:-3px 0 var(--r),3px 0 var(--b)}
+.sub{color:var(--mute);margin:4px 0 0;font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;padding:12px 5vw 40px;max-width:1200px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:12px 0 6px}
+input[type=file],input[type=password],textarea{width:100%;background:#08080c;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px}
+textarea{min-height:110px;resize:vertical}
+.btn{min-height:50px;border:0;border-radius:14px;padding:0 18px;font:400 22px Anton;letter-spacing:1px;cursor:pointer;color:#000;background:#fff;box-shadow:-3px 0 var(--r),3px 0 var(--b)}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;font:600 15px system-ui}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.st{margin-top:12px;font-size:14px;color:var(--mute);min-height:20px}.st.err{color:var(--r)}
+.stage{position:relative;width:100%;aspect-ratio:9/16;background:#000;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#gl{opacity:0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}td:first-child{color:var(--mute);white-space:nowrap}td b{color:var(--g)}
+.tabs{display:flex;gap:6px;margin-top:6px}.tabs button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mute);font-weight:700}.tabs button.on{color:#000;background:var(--g);border-color:var(--g)}
+details{margin-top:12px;color:var(--mute);font-size:14px}
+a.dl{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:14px;background:var(--g);color:#000;font-weight:800;text-decoration:none}
+</style></head><body>
+<header><div><h1>SIGNAL STUDIO</h1><p class="sub">Cod geli → SIGNAL wuxuu falayaa wax kasta oo codku sheego → MP4 9:16</p></div></header>
+<main>
+<section class="card">
+  <label for="aud">1 · Codka (MP3 / M4A / WAV)</label>
+  <input id="aud" type="file" accept="audio/*,video/mp4">
+  <label>2 · Erayada codka</label>
+  <div class="tabs"><button type="button" class="on" data-m="auto">AUTO (ElevenLabs)</button><button type="button" data-m="srt">SRT</button><button type="button" data-m="text">QORAAL</button></div>
+  <div id="m-auto"><label for="pw">Owner password</label><input id="pw" type="password" autocomplete="current-password" placeholder="Password-ka Studio-ga"></div>
+  <div id="m-srt" hidden><label for="srt">SRT file</label><input id="srt" type="file" accept=".srt,text/plain"></div>
+  <div id="m-text" hidden><label for="txt">Qoraalka codka (wakhtiga si siman ayaa loo qaybinayaa)</label><textarea id="txt" placeholder="This was me. Lazy. Lost..."></textarea></div>
+  <div class="row"><button class="btn" id="go" type="button">SAMEE VIDEO</button></div>
+  <div class="st" id="st"></div>
+  <details open><summary>Sadar kasta iyo ficilka SIGNAL</summary><table id="tbl"></table></details>
+</section>
+<section>
+  <div class="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="out" width="1080" height="1920"></canvas></div>
+  <div class="row"><button class="btn alt" id="play" type="button" disabled>▶ Daawo</button><button class="btn" id="rec" type="button" disabled>⏺ DUUB MP4</button></div>
+  <div class="row" id="dlrow"></div>
+  <audio id="au" preload="auto"></audio>
+</section>
+</main>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module" src="app.js"></script>
+</body></html>
