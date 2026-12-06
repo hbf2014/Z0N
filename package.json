@@ -1,6 +1,7 @@
 {
-  "name": "signal-studio",
+  "name": "unbroken-mind-studio",
   "private": true,
   "type": "module",
+  "dependencies": { "@anthropic-ai/sdk": "^1.17.0" },
   "devDependencies": { "@netlify/functions": "^4.0.0" }
 }

@@ -1,45 +1,171 @@
 <!DOCTYPE html>
-<html lang="so"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SIGNAL Studio — Unbroken Mind</title>
+<html lang="so"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UNBROKEN MIND — Studio</title>
+<meta name="theme-color" content="#07030f">
 <style>
 @font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}
-:root{--bg:#050507;--panel:#0e0e14;--line:#23232f;--ink:#f2f2f7;--mute:#9a9aae;--r:#ff3b4e;--g:#38ffa0;--b:#3b6bff}
+:root{--bg:#07030f;--panel:#110a1f;--panel2:#170d2a;--line:#2a1a47;--ink:#f4eeff;--mute:#a796c8;--p:#b36bff;--p2:#7e2cf0;--r:#ff3b4e;--g:#38ffa0;--b:#3b6bff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-header{padding:20px 5vw 8px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-h1{font:400 clamp(30px,5vw,46px)/1 Anton;letter-spacing:2px;margin:0;text-shadow:-3px 0 var(--r),3px 0 var(--b)}
-.sub{color:var(--mute);margin:4px 0 0;font-size:14px}
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;padding:12px 5vw 40px;max-width:1200px;margin:0 auto}
-@media(max-width:860px){main{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#2a0b55 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input,select,textarea{font:inherit;color:inherit}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px max(4vw,14px);background:rgba(7,3,15,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top img{width:38px;height:38px}
+.brand{font:400 26px/1 Anton;letter-spacing:2px}.brand b{color:var(--p);font-weight:400}
+.top .who{margin-inline-start:auto;font-size:13px;color:var(--mute)}
+nav.side{display:flex;gap:6px;margin-inline-start:24px}
+nav.side a,nav.bot a{color:var(--mute);text-decoration:none;font-weight:700;font-size:14px;border-radius:12px;padding:8px 12px}
+nav.side a.on{color:#fff;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--p)}
+nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;grid-template-columns:repeat(6,1fr);background:rgba(10,5,20,.96);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.bot a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 2px}
+nav.bot a i{font-style:normal;font-size:20px}
+nav.bot a.on{color:#fff}nav.bot a.on i{filter:drop-shadow(0 0 8px var(--p))}
+@media(max-width:860px){nav.side{display:none}nav.bot{display:grid}.top .who{display:none}}
+.view{display:none;padding:18px max(4vw,14px) 30px;max-width:1240px;margin:0 auto}.view.on{display:block}
+h1{font:400 clamp(34px,6vw,56px)/1.02 Anton;letter-spacing:1px;margin:6px 0 6px}
+h2{font:400 28px/1.1 Anton;letter-spacing:1px;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:18px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
 label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:12px 0 6px}
-input[type=file],input[type=password],textarea{width:100%;background:#08080c;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px}
-textarea{min-height:110px;resize:vertical}
-.btn{min-height:50px;border:0;border-radius:14px;padding:0 18px;font:400 22px Anton;letter-spacing:1px;cursor:pointer;color:#000;background:#fff;box-shadow:-3px 0 var(--r),3px 0 var(--b)}
-.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;font:600 15px system-ui}
-.btn:disabled{opacity:.45}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.st{margin-top:12px;font-size:14px;color:var(--mute);min-height:20px}.st.err{color:var(--r)}
+input[type=file],input[type=text],input[type=password],select,textarea{width:100%;background:#0a0516;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px}
+select{min-height:46px}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+textarea:focus,input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.btn{min-height:52px;border:0;border-radius:14px;padding:0 20px;font:400 22px Anton;letter-spacing:1px;cursor:pointer;color:#fff;background:linear-gradient(160deg,var(--p),var(--p2));box-shadow:0 0 26px #8a3dff55}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;font:700 15px system-ui}
+.btn.w{width:100%}.btn:disabled{opacity:.45;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.st{margin-top:12px;font-size:14px;color:var(--mute);min-height:20px}.st.err{color:#ff8c99}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 13px;min-height:40px;cursor:pointer;font-size:14px}
+.chip:hover{border-color:var(--p)}
+.tabs{display:flex;gap:6px;margin-top:6px}.tabs button{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mute);font-weight:700;cursor:pointer}.tabs button.on{color:#000;background:var(--g);border-color:var(--g)}
+details{margin-top:12px;color:var(--mute);font-size:14px}
+audio{width:100%;margin-top:10px}
+a.dl{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:14px;background:var(--g);color:#000;font-weight:800;text-decoration:none}
+</style></head><body>
+<style>
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:stretch}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.oneclick{background:linear-gradient(160deg,#1c0b38,#0e0620);border:1px solid #4a2a85;border-radius:24px;padding:20px;position:relative;overflow:hidden}
+.oneclick::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#b36bff55,transparent 70%)}
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.steps li{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+.steps li i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;background:var(--panel2);border:1px solid var(--line);font-size:12px}
+.steps li.on{color:#fff}.steps li.on i{border-color:var(--p);box-shadow:0 0 12px var(--p)}
+.steps li.ok i{background:var(--g);color:#000;border-color:var(--g)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;min-height:120px;transition:border-color .2s}
+.tile:hover{border-color:var(--p)}
+.tile .ic{font-size:28px}.tile b{display:block;font:400 22px Anton;letter-spacing:1px;margin-top:6px}.tile span{font-size:13px;color:var(--mute)}
+</style>
+<header class="top"><img id="logo" alt=""><div class="brand">UNBROKEN <b>MIND</b></div>
+<nav class="side" id="nav1"><a href="#home">Home</a><a href="#ayi">AYI</a><a href="#voice">Codka 7</a><a href="#music">Muusig</a><a href="#studio">SIGNAL</a><a href="#library">Maktabad</a></nav>
+<span class="who">@unbrokenmind69 · private</span></header>
+
+<section class="view" id="v-home">
+  <div class="hero">
+    <div class="oneclick">
+      <h1>HAL RIIX:<br>FIKRAD → VIDEO</h1>
+      <p class="sub">Qor fikradda. AYI ayaa script qoraya, codka 7 ayaa akhrinaya, SIGNAL ayaa falaya — video 9:16 ah ayaad helaysaa.</p>
+      <textarea id="ocIdea" placeholder="Tusaale: nin dadku ku qosleen oo 4-ta subaxnimo kacay, gym, shaqo, hooyadii guri u iibiyay…"></textarea>
+      <div class="row"><select id="ocLen" style="max-width:160px"><option value="30">30 ilbiriqsi</option><option value="60" selected>60 ilbiriqsi</option><option value="90">90 ilbiriqsi</option></select>
+        <select id="ocChar" style="max-width:170px"><option value="signal">SIGNAL</option><option value="dancer">DANCER 🎩</option></select>
+        <button class="btn" id="ocGo" type="button" style="flex:1">⚡ SAMEE</button></div>
+      <ol class="steps" id="ocSteps"><li><i>1</i>AYI script qoraya</li><li><i>2</i>Codka 7 akhrinaya</li><li><i>3</i>Erayada & wakhtiga</li><li><i>4</i>SIGNAL video</li></ol>
+      <div class="st" id="ocSt"></div>
+    </div>
+    <div class="tiles">
+      <a class="tile" href="#ayi"><div class="ic">🤖</div><b>AYI</b><span>La sheekeyso, script, fikrado, captions — wax kasta</span></a>
+      <a class="tile" href="#voice"><div class="ic">🎙️</div><b>CODKA 7</b><span>Qoraal → codkaaga 7 (dareen + tags)</span></a>
+      <a class="tile" href="#music"><div class="ic">🎵</div><b>MUUSIG</b><span>Muusig cusub oo copyright-free ah</span></a>
+      <a class="tile" href="#studio"><div class="ic">⚡</div><b>SIGNAL</b><span>Cod/video → jilaha ayaa falaya → MP4</span></a>
+      <a class="tile" href="#library" style="grid-column:1/-1;min-height:0"><div class="ic">📚</div><b>MAKTABAD</b><span>Scripts-ka iyo codadka aad samaysay</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+/* AYI chat */
+.chat{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:440px}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px 12px}
+.m{max-width:86%;padding:12px 14px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word;font-size:15.5px}
+.m.u{align-self:flex-end;background:linear-gradient(160deg,var(--p),var(--p2));color:#fff;border-bottom-right-radius:4px}
+.m.a{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
+.m .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.m .acts button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer;min-height:36px}
+#ayiChips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}#ayiChips .chip{flex:none}
+.compose{display:flex;gap:8px;align-items:flex-end;border-top:1px solid var(--line);padding-top:10px}
+.compose textarea{min-height:52px;max-height:160px}
+.compose .btn{min-width:64px}
+</style>
+<section class="view" id="v-ayi">
+  <h2>🤖 AYI</h2><p class="sub">Kaaliyahaaga Unbroken Mind. Soomaali ama Ingiriis ku qor. Script kasta wuxuu leeyahay badhan "→ Codka 7".</p>
+  <div class="card chat">
+    <div class="msgs" id="msgs"></div>
+    <div class="chips" id="ayiChips"></div>
+    <div class="compose"><textarea id="ayiIn" placeholder="AYI weydii wax kasta…"></textarea><button class="btn" id="ayiSend" type="button">➤</button></div>
+  </div>
+  <div class="row"><button class="btn alt" id="ayiNew" type="button">＋ Sheeko cusub</button></div>
+</section>
+
+<section class="view" id="v-voice">
+  <div class="grid2">
+    <div class="card">
+      <h2>🎙️ CODKA 7</h2><p class="sub">Qoraal geli — codkaaga 7 ayaa akhrinaya. Riix dareen si aad u geliso.</p>
+      <textarea id="vTxt" placeholder="[determined] I was nothing. I changed everything." style="min-height:200px"></textarea>
+      <div class="chips" id="vTags"></div>
+      <div class="row"><select id="vVoice" style="flex:1"><option value="RRSNelq46lVrKVqMgLql">7 — codka sheekada</option><option value="YfHd0F3gt5NSEUMM4hPs">7 — nooca labaad (EN)</option></select>
+        <select id="vModel" style="flex:1"><option value="eleven_v3">Eleven v3 (dareen)</option><option value="eleven_multilingual_v2">Multilingual v2</option></select></div>
+      <div class="row"><button class="btn w" id="vGo" type="button">SAMEE CODKA</button></div>
+      <div class="st" id="vSt"></div>
+    </div>
+    <div class="card"><h2>NATIIJADA</h2><p class="sub" id="vInfo">Wali cod lama samayn.</p>
+      <audio id="vAudio" controls hidden></audio>
+      <div class="row" id="vActs" hidden><a class="dl" id="vDl" download="codka7.mp3">⬇ MP3</a><button class="btn" id="vToStudio" type="button">→ SIGNAL VIDEO</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-music">
+  <div class="grid2">
+    <div class="card">
+      <h2>🎵 MUUSIG</h2><p class="sub">Sharax muusigga aad rabto — ElevenLabs ayaa sameynaya (copyright-free, adiga leh).</p>
+      <textarea id="muTxt" placeholder="Slow emotional piano with deep bass, cinematic, motivational, no vocals"></textarea>
+      <div class="chips" id="muChips"></div>
+      <label for="muLen">Dhererka</label><select id="muLen"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="60">60 s</option><option value="90">90 s</option></select>
+      <div class="row"><button class="btn w" id="muGo" type="button">SAMEE MUUSIG</button></div>
+      <div class="st" id="muSt"></div>
+    </div>
+    <div class="card"><h2>NATIIJADA</h2><p class="sub" id="muInfo">Wali muusig lama samayn.</p><audio id="muAudio" controls hidden></audio>
+      <div class="row" id="muActs" hidden><a class="dl" id="muDl" download="unbroken_music.mp3">⬇ MP3</a></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-studio">
+<style>
 .stage{position:relative;width:100%;aspect-ratio:9/16;background:#000;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
 #gl{opacity:0}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}td:first-child{color:var(--mute);white-space:nowrap}td b{color:var(--g)}
-.tabs{display:flex;gap:6px;margin-top:6px}.tabs button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mute);font-weight:700}.tabs button.on{color:#000;background:var(--g);border-color:var(--g)}
-details{margin-top:12px;color:var(--mute);font-size:14px}
-a.dl{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:14px;background:var(--g);color:#000;font-weight:800;text-decoration:none}
-</style></head><body>
-<header><div><h1>SIGNAL STUDIO</h1><p class="sub">Cod geli → SIGNAL wuxuu falayaa wax kasta oo codku sheego → MP4 9:16</p></div></header>
-<main>
+</style>
+<div class="grid2">
 <section class="card">
-  <label for="aud" style="font-size:18px;color:#fff">1 · Geli codka ama video-ga</label>
+  <h2>⚡ SIGNAL STUDIO</h2><p class="sub">Cod ama video geli → jilaha ayaa falaya wax kasta oo codku sheego → MP4 9:16.</p>
+  <label for="aud" style="font-size:17px;color:#fff">1 · Geli codka ama video-ga</label>
   <input id="aud" type="file" accept="audio/*,video/*">
-  <label style="font-size:18px;color:#fff">2 · Jilaha</label>
+  <label style="font-size:17px;color:#fff">2 · Jilaha</label>
   <div class="tabs" id="char"><button type="button" class="on" data-c="signal">SIGNAL</button><button type="button" data-c="dancer">DANCER 🎩</button></div>
-  <label style="font-size:18px;color:#fff">3 · Luqadda codka</label>
+  <label style="font-size:17px;color:#fff">3 · Luqadda codka</label>
   <div class="tabs" id="lang"><button type="button" class="on" data-l="en">ENGLISH</button><button type="button" data-l="so">SOOMAALI</button></div>
-  <div class="row"><button class="btn" id="go" type="button" style="width:100%">4 · SAMEE VIDEO</button></div>
-  <div class="st" id="st">Erayada codka si toos ah ayaa loo qorayaa (SRT auto) — waxba ha qorin.</div>
-  <details><summary>Ficilka SIGNAL ee sadar kasta</summary><table id="tbl"></table></details>
+  <div class="row"><button class="btn w" id="go" type="button">4 · SAMEE VIDEO</button></div>
+  <div class="st" id="st">Erayada codka si toos ah ayaa loo qorayaa — waxba ha qorin.</div>
+  <details><summary>Ficilka jilaha ee sadar kasta</summary><table id="tbl"></table></details>
   <details><summary>Ikhtiyaari: haddii aad SRT diyaar ah haysato</summary><input id="srt" type="file" accept=".srt,text/plain" style="margin-top:8px"></details>
 </section>
 <section>
@@ -48,7 +174,24 @@ a.dl{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;borde
   <div class="row" id="dlrow"></div>
   <audio id="au" preload="auto"></audio>
 </section>
-</main>
+</div>
+</section>
+
+<style>
+.lib{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.item .ic{font-size:24px}.item b{display:block}.item p{margin:2px 0 0;color:var(--mute);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .ia{display:flex;gap:6px;flex-wrap:wrap}.item .ia button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:6px 10px;min-height:38px;cursor:pointer;font-size:13px}
+.empty{color:var(--mute);border:1px dashed var(--line);border-radius:16px;padding:24px;text-align:center}
+</style>
+<section class="view" id="v-library">
+  <h2>📚 MAKTABAD</h2><p class="sub">Wax kasta oo aad samaysay waxay ku kaydsan yihiin browser-kan (scripts, codad, muusig).</p>
+  <div class="lib" id="lib"></div>
+</section>
+
+<nav class="bot" id="nav2"><a href="#home"><i>🏠</i>Home</a><a href="#ayi"><i>🤖</i>AYI</a><a href="#voice"><i>🎙️</i>Codka</a><a href="#music"><i>🎵</i>Muusig</a><a href="#studio"><i>⚡</i>SIGNAL</a><a href="#library"><i>📚</i>Maktabad</a></nav>
+
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script type="module" src="app.js"></script>
+<script type="module" src="shell.js"></script>
 </body></html>

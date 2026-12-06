@@ -42,7 +42,7 @@ const dur=a=>new Promise(r=>{if(a.duration&&isFinite(a.duration))return r(a.dura
 
 // ---- build ----
 $('go').addEventListener('click',async()=>{
-  const f=$('aud').files[0];if(!f)return st('Marka hore geli codka ama video-ga (tallaabada 1).',true);
+  const f=window.__pendingFile||$('aud').files[0];window.__pendingFile=null;if(!f)return st('Marka hore geli codka ama video-ga (tallaabada 1).',true);
   $('go').disabled=true;$('play').disabled=$('rec').disabled=true;$('dlrow').innerHTML='';
   try{
     const au=$('au');au.src=URL.createObjectURL(f);const D=await dur(au);
@@ -100,3 +100,6 @@ $('rec').addEventListener('click',async()=>{
   $('rec').disabled=true;st('Duubid… ha xidhin bogga ilaa codku dhammaado.');
   rec.start(500);await a.play();a.onended=()=>{setTimeout(()=>rec.state!=='inactive'&&rec.stop(),400);a.onended=null;};
 });
+
+window.studioRun=(file)=>{window.__pendingFile=file;$('go').click();};
+window.studioReady=()=>ready;
