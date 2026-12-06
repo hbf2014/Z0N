@@ -61,9 +61,12 @@ $('ayiChips').innerHTML=CHIPS.map((c,i)=>`<button class="chip" type="button" dat
 $('ayiChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('ayiIn').value=CHIPS[+b.dataset.i];sendAyi();});
 function msgEl(m,i){const d=document.createElement('div');d.className='m '+(m.role==='user'?'u':'a');d.textContent=m.content;
   if(m.role==='assistant'){const sc=scriptOf(m.content);const acts=document.createElement('div');acts.className='acts';
-    acts.innerHTML=(sc?'<button data-a="voice">→ Codka 7</button><button data-a="savescript">💾 Kaydi script</button>':'')+'<button data-a="copy">Koobi</button>';
+    acts.innerHTML=(sc?'<button data-a="video">⚡ Video hadda</button><button data-a="voice">→ Codka</button><button data-a="savescript">💾 Kaydi</button>':'')+'<button data-a="copy">Koobi</button>';
     acts.addEventListener('click',async e=>{const a=e.target.dataset.a;if(!a)return;
       if(a==='voice'){$('vTxt').value=sc;go('voice');}
+      if(a==='video'){e.target.disabled=true;e.target.textContent='Codka…';try{const v=await makeVoice(sc,$('vVoice').value||'RRSNelq46lVrKVqMgLql','eleven_v3');showVoice(v,sc);
+        const ch=window.__briefChar||'signal';document.querySelector(`#char button[data-c="${ch}"]`)?.click();go('studio');window.studioRun(new File([v],'codka.mp3',{type:'audio/mpeg'}));}
+        catch(er){e.target.textContent='⚠️ '+(er.message||er).slice(0,60);}}
       if(a==='savescript'){addLib({kind:'script',title:'Script — AYI',text:sc});e.target.textContent='✓ La kaydiyay';}
       if(a==='copy'){try{await navigator.clipboard.writeText(m.content);e.target.textContent='✓';}catch{}}});
     d.appendChild(acts);}
@@ -142,3 +145,24 @@ $('tpGo').addEventListener('click',async()=>{$('tpGo').disabled=true;$('topics')
 function showTopics(list){$('topics').innerHTML=list.map((t,i)=>`<div class="topic" style="animation-delay:${i*.06}s"><span>${esc(t)}</span><button type="button" data-i="${i}">⚡</button></div>`).join('');
   $('topics').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('ocIdea').value=list[+b.dataset.i];$('ocChar').value='mix';$('ocGo').click();};}
 {const t=load('um_topics',null);if(t&&t.day===new Date().toDateString())showTopics(t.list);}
+
+// ---------- AYI: two ways to start a video ----------
+const pickChar=ch=>{if(ch==='mix'){const all=['signal','dancer','blue','white','pink'];const n=load('um_mix',0);save('um_mix',n+1);return all[n%all.length];}return ch;};
+function bubble(html){const d=document.createElement('div');d.className='m a';d.innerHTML=html;$('msgs').appendChild(d);$('msgs').scrollTop=1e9;return d;}
+$('mMine').addEventListener('click',()=>{$('brief').hidden=!$('brief').hidden;$('mMine').classList.toggle('on',!$('brief').hidden);$('mIdeas').classList.remove('on');if(!$('brief').hidden)$('bTopic').focus();});
+$('mIdeas').addEventListener('click',async()=>{$('brief').hidden=true;$('mMine').classList.remove('on');$('mIdeas').classList.add('on');
+  const box=bubble('💡 AYI wuxuu kuu doorayaa 3 fikradood…');
+  try{const txt=await ayiStream([{role:'user',content:'Give 3 ideas only, today: '+new Date().toDateString()}],'topics',()=>{});
+    const list=txt.split('\n').map(x=>x.replace(/^[-*\d.)\s]+/,'').trim()).filter(x=>x.length>8).slice(0,3);
+    box.innerHTML='<b>💡 Fikradaha AYI — dooro mid:</b>'+list.map((t,i)=>`<div class="idea"><p>${esc(t)}</p><div class="acts"><button data-v="${i}">⚡ Samee video</button><button data-s="${i}">✍️ Script keliya</button></div></div>`).join('');
+    box.onclick=e=>{const v=e.target.dataset.v,sc=e.target.dataset.s;
+      if(v!==undefined){$('ocIdea').value=list[+v];$('ocChar').value='mix';go('home');$('ocGo').click();}
+      if(sc!==undefined){$('ayiIn').value='Ii qor script 60s oo codka 7 ah (English) oo ku saabsan: '+list[+sc];sendAyi();}};
+  }catch(e){box.textContent='⚠️ '+(e.message||e);}
+  $('mIdeas').classList.remove('on');});
+$('bGo').addEventListener('click',()=>{const t=$('bTopic').value.trim();if(!t){$('bTopic').focus();return;}
+  window.__briefChar=pickChar($('bChar').value);
+  $('ayiIn').value=`Ii qor script ${$('bLen').value} ilbiriqsi ah, luqadda codka: ${$('bLang').value}, dareenka: ${$('bMood').value}.\nSheekada sidan ayaan rabaa: ${t}\nKa dhig viral, sadar walba ficil jilaha samayn karo.`;
+  $('brief').hidden=true;$('mMine').classList.remove('on');sendAyi();});
+// a script reply also gets "⚡ Video" (voice + SIGNAL in one go)
+const _msgEl=msgEl;

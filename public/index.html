@@ -53,6 +53,24 @@ details{margin-top:12px;color:var(--mute);font-size:14px}
 .topic span{flex:1;font-size:14.5px}.topic button{border:0;border-radius:10px;padding:0 12px;min-height:40px;font:400 17px Anton;letter-spacing:1px;background:linear-gradient(160deg,var(--p),var(--p2));color:#fff;cursor:pointer}
 audio{width:100%;margin-top:10px}
 a.dl{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:14px;background:var(--g);color:#000;font-weight:800;text-decoration:none}
+
+/* polish */
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(40% 35% at 20% 15%,rgba(126,44,240,.22),transparent 70%),radial-gradient(35% 30% at 85% 70%,rgba(56,255,160,.07),transparent 70%),radial-gradient(30% 30% at 60% 30%,rgba(255,80,190,.08),transparent 70%);animation:aur 22s ease-in-out infinite alternate}
+@keyframes aur{to{transform:translate(4%,-3%) rotate(6deg)}}
+.card,.tile{background:linear-gradient(180deg,rgba(28,15,52,.78),rgba(14,8,28,.82));backdrop-filter:blur(8px);box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05)}
+.top img{filter:drop-shadow(0 0 10px #b36bff)}
+.tile .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(160deg,#3a1a70,#1a0c35);box-shadow:inset 0 0 0 1px #5a35a0,0 0 20px rgba(179,107,255,.25)}
+.tile:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(126,44,240,.25)}
+.btn:hover{box-shadow:0 0 36px #a35bff88}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:600px){.modes{grid-template-columns:1fr}}
+.mode{text-align:start;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:16px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(58,26,112,.55),rgba(20,10,40,.8));cursor:pointer;transition:transform .15s,border-color .2s,box-shadow .2s}
+.mode span{grid-row:1/3;font-size:30px}.mode b{font:400 21px Anton;letter-spacing:1px}.mode small{color:var(--mute);font-size:13px}
+.mode:hover,.mode.on{border-color:var(--p);box-shadow:0 0 24px rgba(179,107,255,.3)}.mode:active{transform:scale(.98)}
+.brief{margin-bottom:12px;animation:vin .35s both}
+.bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:860px){.bgrid{grid-template-columns:1fr 1fr}}
+.idea{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;background:rgba(255,255,255,.03)}
+.idea p{margin:0 0 8px}
 </style></head><body>
 <style>
 /* home */
@@ -115,6 +133,20 @@ a.dl{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;borde
 </style>
 <section class="view" id="v-ayi">
   <h2>🤖 AYI</h2><p class="sub">Kaaliyahaaga Unbroken Mind. Soomaali ama Ingiriis ku qor. Script kasta wuxuu leeyahay badhan "→ Codka 7".</p>
+  <div class="modes">
+    <button type="button" class="mode" id="mIdeas"><span>💡</span><b>AYI ha keeno fikradda</b><small>3 fikradood oo cusub — dooro mid, video ayuu noqonayaa</small></button>
+    <button type="button" class="mode" id="mMine"><span>✍️</span><b>Anigaa sheegaya</b><small>Sheeg waxaad rabto: mawduuc, dareen, dherer, jile</small></button>
+  </div>
+  <div class="card brief" id="brief" hidden>
+    <label for="bTopic">Mawduuca / sheekada</label><textarea id="bTopic" placeholder="Tusaale: wiil hooyadii u dhimatay oo isku dayay inuu ka adkaado murugada, gym, salaad, shaqo…" style="min-height:90px"></textarea>
+    <div class="bgrid">
+      <div><label for="bMood">Dareenka</label><select id="bMood"><option>Motivation adag</option><option>Murugo → rajo</option><option>Jacayl & qoys</option><option>Lacag & guul</option><option>Iimaan & duco</option><option>Kaftan + motivation</option></select></div>
+      <div><label for="bLen">Dhererka</label><select id="bLen"><option value="30">30 s</option><option value="60" selected>60 s</option><option value="90">90 s</option><option value="120">2 daqiiqo</option></select></div>
+      <div><label for="bLang">Luqadda codka</label><select id="bLang"><option value="English">English</option><option value="Somali">Soomaali</option></select></div>
+      <div><label for="bChar">Jilaha</label><select id="bChar"><option value="signal">SIGNAL</option><option value="dancer">DANCER 🎩</option><option value="blue">BLUE</option><option value="white">WHITE GLOW</option><option value="pink">PINK</option><option value="mix">MIX</option></select></div>
+    </div>
+    <div class="row"><button class="btn w" id="bGo" type="button">✍️ AYI II QOR SCRIPT-KA</button></div>
+  </div>
   <div class="card chat">
     <div class="msgs" id="msgs"></div>
     <div class="chips" id="ayiChips"></div>
