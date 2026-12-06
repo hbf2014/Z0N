@@ -62,11 +62,16 @@ $('go').addEventListener('click',async()=>{
 const out=$('out'),cx=out.getContext('2d');
 const scan=(()=>{const c=document.createElement('canvas');c.width=4;c.height=5;const g=c.getContext('2d');g.fillStyle='rgba(255,255,255,.04)';g.fillRect(0,0,4,2);return cx.createPattern(c,'repeat');})();
 function wrap(words,max){cx.font='100px Anton';const lines=[];let cur=[];for(let i=0;i<words.length;i++){const t=[...cur.map(x=>x.w),words[i]].join(' ').toUpperCase();if(cx.measureText(t).width>max&&cur.length){lines.push(cur);cur=[];}cur.push({w:words[i],i});}if(cur.length)lines.push(cur);return lines;}
+const grain=[0,1,2].map(()=>{const c=document.createElement('canvas');c.width=270;c.height=480;const g=c.getContext('2d');const im=g.createImageData(270,480);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}g.putImageData(im,0,0);return c;});
 function draw(){
   const gl=$('gl'),b=window.__burst||0,jx=b>.05?Math.sin(performance.now()/11)*10*b:0;
   cx.globalCompositeOperation='source-over';cx.fillStyle='#000';cx.fillRect(0,0,1080,1920);
   cx.save();cx.translate(jx,0);cx.globalCompositeOperation='lighter';cx.filter='blur(14px)';cx.globalAlpha=.55;cx.drawImage(gl,0,0);cx.filter='blur(4px)';cx.globalAlpha=.6;cx.drawImage(gl,0,0);cx.filter='none';cx.globalAlpha=1;cx.drawImage(gl,0,0);cx.restore();
   cx.globalCompositeOperation='source-over';cx.fillStyle=scan;cx.fillRect(0,0,1080,1920);
+  // movie look: drifting light leak + film grain
+  {const t=performance.now()/1000;cx.globalCompositeOperation='screen';const lx=540+Math.sin(t*.23)*520,ly=420+Math.cos(t*.17)*260;
+   const lg=cx.createRadialGradient(lx,ly,0,lx,ly,700);lg.addColorStop(0,'rgba(179,107,255,.16)');lg.addColorStop(.5,'rgba(255,120,200,.05)');lg.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=lg;cx.fillRect(0,0,1080,1920);
+   cx.globalCompositeOperation='overlay';cx.globalAlpha=.10;cx.drawImage(grain[(Math.floor(t*24))%grain.length],0,0,1080,1920);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';}
   const v=cx.createRadialGradient(540,960,600,540,960,1200);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.8)');cx.fillStyle=v;cx.fillRect(0,0,1080,1920);
   const c=window.__cap;
   if(c){const lines=wrap(c.words,980);const s=.88+.12*c.pop;cx.save();cx.translate(540,1500);cx.scale(s,s);cx.font='100px Anton';cx.textAlign='center';cx.textBaseline='middle';

@@ -1,6 +1,9 @@
 // SIGNAL reel engine: cues.json (from SRT) -> every line acted out by SIGNAL, RGB-split render.
 import {THREE,makeSignal,makeDancer,makeCrew,pose,ACT,makeCar,renderRGB,part,FILL,LINE,GLOW} from './rig.js';
 const DANCER=window.__CHAR==='dancer';
+// character styles that reuse the SIGNAL rig with their own colours (blue figure, white glow, pink figure)
+const STYLE={signal:null,blue:{fill:0x1230ff,line:0xa8d4ff,glow:0xd8ecff},white:{fill:0x000000,line:0xffffff,glow:0xffffff},pink:{fill:0x12020c,line:0xff6ec7,glow:0xffc4e6}}[window.__CHAR]||null;
+const RGB=!DANCER&&!STYLE;
 import {pickAction} from './keywords.js';
 
 const CUES=window.__CUES;          // [{s,e,text,act?,env?,prop?,fx?,second?}]
@@ -33,6 +36,7 @@ function pts(n,area,size,tex=glowTex){const g=new THREE.BufferGeometry();const a
 
 // ---------- actors ----------
 const hero=DANCER?makeDancer():makeSignal();scene.add(hero.root);
+if(STYLE){FILL.color.setHex(STYLE.fill);LINE.color.setHex(STYLE.line);GLOW.color.setHex(STYLE.glow);}else{FILL.color.setHex(0);LINE.color.setHex(0xffffff);GLOW.color.setHex(0xffffff);}
 // backup crew joins whenever the dancer dances
 const crew=DANCER?[makeCrew(),makeCrew()]:[];crew.forEach((c,i)=>{c.root.position.set(i?2.0:-2.0,0,-2.4);c.root.visible=false;scene.add(c.root);});
 const DMOVES=['dance','hatTip','glide','leanKick','spin','toeStand','freeze'];
@@ -97,7 +101,14 @@ const ENV={
     const c=makeCar();c.position.set(-4.5,0,-3.5);c.rotation.y=.5;env.add(c);},
 };
 function setMood(m){lineMat.color.setHex(MOOD[m]||MOOD.none);}
-function buildEnv(name){scene.remove(env);env=new THREE.Group();scene.add(env);movers=[];(ENV[name]||ENV.void)();envName=name;}
+function buildEnv(name){scene.remove(env);env=new THREE.Group();scene.add(env);movers=[];(ENV[name]||ENV.void)();envName=name;cinema();}
+// cinematic depth in every scene: a soft light cone from above + slow floating dust
+function cinema(){
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(2.2,7,40,1,true),new THREE.MeshBasicMaterial({color:STYLE?STYLE.line:0xbfb0ff,transparent:true,opacity:.07,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  cone.position.set(0,3.5,0);env.add(cone);
+  const dust=pts(160,[12,7,10],.05);dust.material.opacity=.55;env.add(dust);
+  movers.push(t=>{const a=dust.geometry.attributes.position,b=dust.userData.base;for(let i=0;i<a.count;i++){a.setY(i,(b[i*3+1]+t*.12)%7);a.setX(i,b[i*3]+Math.sin(t*.3+i)*.25);}a.needsUpdate=true;cone.material.opacity=.06+Math.sin(t*.8)*.015;});
+}
 
 // ---------- effects ----------
 function buildFx(name){if(fx){scene.remove(fx);fx=null;}fxName=name||'';if(!name)return;
@@ -140,19 +151,40 @@ function stage(c){
 // camera framing per action: [dist, height, lookY, yaw]
 const FRAME={lie:[6.4,3.4,1.4,1.05],drive:[7.5,2.8,1.1,.7],pushup:[6,2.4,.9,.55],sitSad:[4.6,1.4,.7,.3],kneel:[5,1.6,1,.3],climb:[6,3,2.2,.8],
   walk:[6.2,1.7,1.3,0],run:[6.4,1.6,1.3,0],carry:[6.2,1.8,1.4,.15],hug:[5,2,1.6,0],give:[5.6,2,1.5,0],point:[5.4,2,1.6,.2],wave:[6,2,1.5,0],jump:[7.2,2.2,1.6,0],celebrate:[6.4,2,1.7,0]};
+// ---------- cinematic camera: several shots per line, never the same shot twice in a row ----------
+const SHOTS=['wide','hero','close','orbit','crane','track','dutch','top','ots','push'];
+const PREF={lie:['top','wide','close','crane'],sleep:['top','wide','close'],drive:['track','wide','hero','close'],run:['track','hero','wide','dutch'],walk:['track','wide','ots','hero'],
+  hug:['orbit','close','wide'],give:['ots','close','orbit'],celebrate:['hero','crane','orbit','wide'],dance:['orbit','hero','dutch','wide','crane'],sitSad:['top','close','dutch','wide'],
+  kneel:['crane','close','top'],fall:['dutch','top','close'],lift:['hero','close','orbit'],pushup:['wide','close','hero'],box:['dutch','close','hero'],climb:['crane','hero','wide'],
+  dua:['hero','crane','close'],think:['close','orbit','ots'],type:['ots','close','wide'],phone:['ots','close','top'],count:['close','ots','hero'],stress:['dutch','close','top']};
+const plan=[];let lastShot='';
+CUES.forEach((c,i)=>{const D=(CUES[i+1]?CUES[i+1].s:END)-c.s;const n=Math.max(1,Math.min(3,Math.round(D/2.1)));const pref=PREF[c.act]||SHOTS;c.shots=[];
+  for(let k=0;k<n;k++){let sh,tries=0;do{sh=(k===0?pref:SHOTS)[(i*7+k*3+tries)%((k===0?pref:SHOTS).length)];tries++;}while(sh===lastShot&&tries<12);c.shots.push(sh);lastShot=sh;}});
 function camAt(c,tl,D,ci){
-  const f=FRAME[c.act]||[5.4,1.9,1.45,0];const side=(ci%2?1:-1);
+  const n=c.shots.length,sd=D/n,si=Math.min(n-1,Math.floor(tl/sd)),u=clamp((tl-si*sd)/sd),e=ease(u),sh=c.shots[si];
+  window.__shotCut=tl-si*sd; // time since the last cut (for the flash)
   const head=new THREE.Vector3();hero.head.getWorldPosition(head);
-  const look0=new THREE.Vector3(c.act==='drive'&&car?car.position.x:hero.root.position.x,f[2],0);
-  // his CapCut keyframes: wide -> slow push -> eased punch on the keyword -> ease back before the cut
-  const kt=c.kwPos*D;let z=1;
-  if(tl<kt-.25)z=lerp(1,1.15,ease(seg(tl,0,Math.max(.3,kt-.25))));
-  else if(tl<D-.45)z=lerp(1.15,c.kw?1.5:1.3,ease(seg(tl,kt-.25,kt+.15)));
-  else z=lerp(c.kw?1.5:1.3,1.0,ease(seg(tl,D-.45,D)));
-  const k=clamp((z-1)/.5);const look=look0.clone().lerp(head,k*.55);look.y-=.55*(1-k*.4); // keep SIGNAL above the captions
-  const yaw=f[3]*side+Math.sin(tl*.35)*.08,dist=f[0]*1.55/z;
-  cam.position.set(look.x+Math.sin(yaw)*dist,lerp(f[1],look.y+.5,k*.5),look.z+Math.cos(yaw)*dist);
-  cam.lookAt(look);cam.updateMatrixWorld();
+  const bx=c.act==='drive'&&car?car.position.x:hero.root.position.x;
+  const body=new THREE.Vector3(bx,c.act==='lie'||c.act==='sleep'?.9:1.25,hero.root.position.z);
+  const side=(ci+si)%2?1:-1;let pos,look=body.clone(),fov=38,roll=0;
+  const at=(yaw,dist,h)=>new THREE.Vector3(look.x+Math.sin(yaw)*dist,h,look.z+Math.cos(yaw)*dist);
+  const big=['drive','lie','sleep','pushup','hug','give'].includes(c.act)?1.5:1;
+  switch(sh){
+    case 'wide':  look.y-=.5;pos=at(.25*side,lerp(9.5,8.2,e)*big,lerp(2.6,2.3,e));fov=40;break;
+    case 'hero':  look=head.clone().lerp(body,.5);look.y-=.35;pos=at(.35*side,lerp(5.6,4.8,e)*big,.45);fov=44;break;
+    case 'close': look=head.clone();look.y-=.35;pos=at(.2*side+Math.sin(tl*.6)*.05,lerp(4.0,3.4,e)*big,head.y+.1);fov=36;break;
+    case 'orbit': look.y-=.35;pos=at(side*(-.9+e*1.6),6.2*big,1.9);fov=38;break;
+    case 'crane': look=body.clone().lerp(head,e*.5);look.y-=.4;pos=at(.4*side,6.4*big,lerp(.6,4.6,e));fov=40;break;
+    case 'track': look.y-=.35;pos=at(side*Math.PI/2,6.6*big,1.4);pos.x+=lerp(-1.2,1.2,e)*side;look.x+=lerp(-.6,.6,e)*side;fov=40;break;
+    case 'dutch': look=head.clone().lerp(body,.5);look.y-=.45;pos=at(.6*side,lerp(5.6,4.8,e)*big,1.9);fov=40;roll=.22*side;break;
+    case 'top':   look.y-=.2;pos=new THREE.Vector3(look.x+Math.sin(e*.8)*.3,lerp(9.5,8,e)*(big>1?1.1:1),look.z+.6);fov=40;break;
+    case 'ots':   look=head.clone().lerp(body,.4);look.y-=.45;pos=at(Math.PI*.75*side,4.6*big,head.y+.4);fov=40;break;
+    default:      look.y-=.4;pos=at(.15*side,lerp(7.6,4.6,ease(e*e))*big,lerp(2,2.1,e));fov=38;
+  }
+  // his CapCut punch on the keyword (pure zoom on top of the shot)
+  const kt=c.kwPos*D,pk=c.kw?Math.exp(-Math.pow((tl-kt)/.35,2))*.22:0;
+  cam.fov=fov*(1-pk);cam.updateProjectionMatrix();
+  cam.position.copy(pos);cam.up.set(0,1,0);cam.lookAt(look);if(roll)cam.rotateZ(roll);cam.updateMatrixWorld();
 }
 // ---------- captions ----------
 const capEl=document.getElementById('cap')||document.createElement('div');let lastCap=-1;
@@ -177,10 +209,10 @@ window.setT=(T)=>{
   if(car&&envName==='road'){env.children[1]&&(env.children[1].position.x=-((T*9)%6.4));}
   camAt(c,tl,D,ci);
   // glitch burst on each cut: stronger RGB split + random dropouts
-  const burst=1-seg(tl,0,.28);
-  if(!DANCER)hero.parts.forEach((p,i)=>{p.visible=burst>.05?((i*7+Math.floor(T*30))%5!==0):((i*13+Math.floor(T*30))%97!==0);});
+  const burst=Math.max(1-seg(tl,0,.28),.55*(1-seg(window.__shotCut??9,0,.16)));
+  if(RGB)hero.parts.forEach((p,i)=>{p.visible=burst>.05?((i*7+Math.floor(T*30))%5!==0):((i*13+Math.floor(T*30))%97!==0);});
   window.__burst=burst;canvas.style.transform=burst>.05&&false?`translateX(${(Math.sin(T*90)*10*burst).toFixed(1)}px)`:'none';
-  R.clear();if(DANCER){R.render(scene,cam);}else renderRGB(R,scene,cam,.03+burst*.12+Math.abs(Math.sin(T*1.7))*.01);
+  R.clear();if(!RGB){R.render(scene,cam);}else renderRGB(R,scene,cam,.03+burst*.12+Math.abs(Math.sin(T*1.7))*.01);
   captions(T,ci);
 };
 window.ready=true;window.setT(0);

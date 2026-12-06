@@ -23,7 +23,7 @@ nav.bot a{display:flex;flex-direction:column;align-items:center;gap:2px;font-siz
 nav.bot a i{font-style:normal;font-size:20px}
 nav.bot a.on{color:#fff}nav.bot a.on i{filter:drop-shadow(0 0 8px var(--p))}
 @media(max-width:860px){nav.side{display:none}nav.bot{display:grid}.top .who{display:none}}
-.view{display:none;padding:18px max(4vw,14px) 30px;max-width:1240px;margin:0 auto}.view.on{display:block}
+.view{display:none;animation:vin .38s cubic-bezier(.2,.8,.2,1);padding:18px max(4vw,14px) 30px;max-width:1240px;margin:0 auto}.view.on{display:block}
 h1{font:400 clamp(34px,6vw,56px)/1.02 Anton;letter-spacing:1px;margin:6px 0 6px}
 h2{font:400 28px/1.1 Anton;letter-spacing:1px;margin:0 0 6px}
 .sub{color:var(--mute);margin:0 0 14px;font-size:15px}
@@ -45,6 +45,12 @@ textarea:focus,input:focus,select:focus,button:focus-visible,a:focus-visible{out
 .chip:hover{border-color:var(--p)}
 .tabs{display:flex;gap:6px;margin-top:6px}.tabs button{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mute);font-weight:700;cursor:pointer}.tabs button.on{color:#000;background:var(--g);border-color:var(--g)}
 details{margin-top:12px;color:var(--mute);font-size:14px}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.btn,.chip,.tile,.tabs button,nav a{transition:transform .15s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease}
+.btn:active,.chip:active,.tile:active,.tabs button:active{transform:scale(.97)}
+.tabs.chars{flex-wrap:wrap}.tabs.chars button{flex:1 1 30%}
+.topics{display:grid;gap:8px;margin-top:10px}.topic{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;animation:vin .4s both}
+.topic span{flex:1;font-size:14.5px}.topic button{border:0;border-radius:10px;padding:0 12px;min-height:40px;font:400 17px Anton;letter-spacing:1px;background:linear-gradient(160deg,var(--p),var(--p2));color:#fff;cursor:pointer}
 audio{width:100%;margin-top:10px}
 a.dl{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:14px;background:var(--g);color:#000;font-weight:800;text-decoration:none}
 </style></head><body>
@@ -75,10 +81,12 @@ a.dl{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;borde
       <p class="sub">Qor fikradda. AYI ayaa script qoraya, codka 7 ayaa akhrinaya, SIGNAL ayaa falaya — video 9:16 ah ayaad helaysaa.</p>
       <textarea id="ocIdea" placeholder="Tusaale: nin dadku ku qosleen oo 4-ta subaxnimo kacay, gym, shaqo, hooyadii guri u iibiyay…"></textarea>
       <div class="row"><select id="ocLen" style="max-width:160px"><option value="30">30 ilbiriqsi</option><option value="60" selected>60 ilbiriqsi</option><option value="90">90 ilbiriqsi</option></select>
-        <select id="ocChar" style="max-width:170px"><option value="signal">SIGNAL</option><option value="dancer">DANCER 🎩</option></select>
+        <select id="ocChar" style="max-width:170px"><option value="signal">SIGNAL</option><option value="dancer">DANCER 🎩</option><option value="blue">BLUE FIGURE</option><option value="white">WHITE GLOW</option><option value="pink">PINK FIGURE</option><option value="mix">MIX (kala duwan)</option></select>
         <button class="btn" id="ocGo" type="button" style="flex:1">⚡ SAMEE</button></div>
       <ol class="steps" id="ocSteps"><li><i>1</i>AYI script qoraya</li><li><i>2</i>Codka 7 akhrinaya</li><li><i>3</i>Erayada & wakhtiga</li><li><i>4</i>SIGNAL video</li></ol>
       <div class="st" id="ocSt"></div>
+      <div class="row"><button class="btn alt" id="tpGo" type="button" style="flex:1">💡 MAWDUUCYADA MAANTA (5)</button></div>
+      <div class="topics" id="topics"></div>
     </div>
     <div class="tiles">
       <a class="tile" href="#ayi"><div class="ic">🤖</div><b>AYI</b><span>La sheekeyso, script, fikrado, captions — wax kasta</span></a>
@@ -160,7 +168,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}td{bord
   <label for="aud" style="font-size:17px;color:#fff">1 · Geli codka ama video-ga</label>
   <input id="aud" type="file" accept="audio/*,video/*">
   <label style="font-size:17px;color:#fff">2 · Jilaha</label>
-  <div class="tabs" id="char"><button type="button" class="on" data-c="signal">SIGNAL</button><button type="button" data-c="dancer">DANCER 🎩</button></div>
+  <div class="tabs chars" id="char"><button type="button" class="on" data-c="signal">SIGNAL</button><button type="button" data-c="dancer">DANCER 🎩</button><button type="button" data-c="blue">BLUE</button><button type="button" data-c="white">WHITE GLOW</button><button type="button" data-c="pink">PINK</button></div>
   <label style="font-size:17px;color:#fff">3 · Luqadda codka</label>
   <div class="tabs" id="lang"><button type="button" class="on" data-l="en">ENGLISH</button><button type="button" data-l="so">SOOMAALI</button></div>
   <div class="row"><button class="btn w" id="go" type="button">4 · SAMEE VIDEO</button></div>

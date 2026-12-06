@@ -122,7 +122,17 @@ $('ocGo').addEventListener('click',async()=>{const idea=$('ocIdea').value.trim()
     mark(1,'on');setSt('ocSt','Codka 7 wuu akhrinayaa…');
     const v=await makeVoice(script,'RRSNelq46lVrKVqMgLql','eleven_v3');showVoice(v,script);mark(1,'ok');
     mark(2,'on');setSt('ocSt','Erayada iyo wakhtiga… kadib SIGNAL');
-    const ch=$('ocChar').value;document.querySelector(`#char button[data-c="${ch}"]`)?.click();
+    let ch=$('ocChar').value;if(ch==='mix'){const all=['signal','dancer','blue','white','pink'];const n=load('um_mix',0);ch=all[n%all.length];save('um_mix',n+1);}
+    document.querySelector(`#char button[data-c="${ch}"]`)?.click();
     go('studio');window.studioRun(new File([v],'codka7.mp3',{type:'audio/mpeg'}));mark(2,'ok');mark(3,'on');
     setSt('ocSt','SIGNAL Studio ayaa furmay — marka uu "Diyaar" yidhaahdo riix DUUB MP4.');
   }catch(e){setSt('ocSt',e.message||String(e),true);}finally{$('ocGo').disabled=false;}});
+
+// ---------- today's topics (several different videos a day) ----------
+$('tpGo').addEventListener('click',async()=>{$('tpGo').disabled=true;$('topics').innerHTML='<div class="topic"><span>AYI wuxuu doorayaa mawduucyada maanta…</span></div>';
+  try{const txt=await ayiStream([{role:'user',content:'Today: '+new Date().toDateString()}],'topics',()=>{});
+    const list=txt.split('\n').map(x=>x.replace(/^[-*\d.)\s]+/,'').trim()).filter(x=>x.length>8).slice(0,5);save('um_topics',{day:new Date().toDateString(),list});showTopics(list);}
+  catch(e){$('topics').innerHTML='';setSt('ocSt',e.message||String(e),true);}finally{$('tpGo').disabled=false;}});
+function showTopics(list){$('topics').innerHTML=list.map((t,i)=>`<div class="topic" style="animation-delay:${i*.06}s"><span>${esc(t)}</span><button type="button" data-i="${i}">⚡</button></div>`).join('');
+  $('topics').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('ocIdea').value=list[+b.dataset.i];$('ocChar').value='mix';$('ocGo').click();};}
+{const t=load('um_topics',null);if(t&&t.day===new Date().toDateString())showTopics(t.list);}

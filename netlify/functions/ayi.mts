@@ -12,6 +12,8 @@ Use ElevenLabs emotion tags sparingly at the start of lines, e.g. [tired, low vo
 Use concrete action words the animated character can act out: sleep, phone, cry, rain, alarm, run, gym, lift, work, boxes, read, laptop, pray, climb, fall, stand up, money, car, keys, mother, hug, house, win.
 Length: about 2.6 spoken words per second of the requested duration.`
 
+const SYSTEM_TOPICS = `You plan today's videos for the Unbroken Mind TikTok page (motivational, discipline, family, money, faith, heartbreak, comeback stories). Give exactly 5 fresh, different, scroll-stopping video ideas for today. Each on its own line, one sentence each, in Somali, no numbering, no extra text. Each idea must contain concrete actions a character can act out (gym, running, rain, car, mother, praying, working, money, climbing).`
+
 export default async (req: Request) => {
   if (req.method !== "POST") return Response.json({ error: "POST only" }, { status: 405 })
   if (!process.env.ANTHROPIC_BASE_URL && !process.env.ANTHROPIC_API_KEY)
@@ -24,12 +26,13 @@ export default async (req: Request) => {
     .map((m: any) => ({ role: m.role, content: m.content.slice(0, 8000) }))
   if (!messages.length || messages[0].role !== "user") return Response.json({ error: "Fariin ma jirto." }, { status: 400 })
   const script = body?.mode === "script"
+  const topics = body?.mode === "topics"
   const client = new Anthropic()
   try {
     const stream = client.messages.stream({
       model: Netlify.env.get("AYI_MODEL") || "claude-sonnet-5-5",
-      max_tokens: script ? 900 : 1500,
-      system: script ? SYSTEM_SCRIPT : SYSTEM_CHAT,
+      max_tokens: script ? 900 : topics ? 500 : 1500,
+      system: topics ? SYSTEM_TOPICS : script ? SYSTEM_SCRIPT : SYSTEM_CHAT,
       messages,
     })
     const enc = new TextEncoder()
