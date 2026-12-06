@@ -132,7 +132,7 @@ $('ocGo').addEventListener('click',async()=>{const idea=$('ocIdea').value.trim()
     mark(1,'on');setSt('ocSt','Codka 7 wuu akhrinayaa…');
     const v=await makeVoice(script,($('ocVoice')&&$('ocVoice').value)||'RRSNelq46lVrKVqMgLql','eleven_v3');showVoice(v,script);mark(1,'ok');
     mark(2,'on');setSt('ocSt','Erayada iyo wakhtiga… kadib SIGNAL');
-    let ch=$('ocChar').value;if(ch==='mix'){const all=['signal','dancer','blue','white','pink'];const n=load('um_mix',0);ch=all[n%all.length];save('um_mix',n+1);}
+    let ch=$('ocChar').value;if(ch==='mix'){const all=['signal','dancer','blue','white','pink','human','spartan','kinetic','kineticO','sky','glass','doc','kids'];const n=load('um_mix',0);ch=all[n%all.length];save('um_mix',n+1);}
     document.querySelector(`#char button[data-c="${ch}"]`)?.click();
     go('studio');window.studioRun(new File([v],'codka7.mp3',{type:'audio/mpeg'}));mark(2,'ok');mark(3,'on');
     setSt('ocSt','SIGNAL Studio ayaa furmay — marka uu "Diyaar" yidhaahdo riix DUUB MP4.');
@@ -148,7 +148,7 @@ function showTopics(list){$('topics').innerHTML=list.map((t,i)=>`<div class="top
 {const t=load('um_topics',null);if(t&&t.day===new Date().toDateString())showTopics(t.list);}
 
 // ---------- AYI: two ways to start a video ----------
-const pickChar=ch=>{if(ch==='mix'){const all=['signal','dancer','blue','white','pink'];const n=load('um_mix',0);save('um_mix',n+1);return all[n%all.length];}return ch;};
+const pickChar=ch=>{if(ch==='mix'){const all=['signal','dancer','blue','white','pink','human','spartan','kinetic','kineticO','sky','glass','doc','kids'];const n=load('um_mix',0);save('um_mix',n+1);return all[n%all.length];}return ch;};
 function bubble(html){const d=document.createElement('div');d.className='m a';d.innerHTML=html;$('msgs').appendChild(d);$('msgs').scrollTop=1e9;return d;}
 $('mMine').addEventListener('click',()=>{$('brief').hidden=!$('brief').hidden;$('mMine').classList.toggle('on',!$('brief').hidden);$('mIdeas').classList.remove('on');if(!$('brief').hidden)$('bTopic').focus();});
 $('mIdeas').addEventListener('click',async()=>{$('brief').hidden=true;$('mMine').classList.remove('on');$('mIdeas').classList.add('on');

@@ -2,7 +2,22 @@
 import {THREE,makeSignal,makeDancer,makeCrew,pose,ACT,makeCar,renderRGB,part,FILL,LINE,GLOW} from './rig.js';
 const DANCER=window.__CHAR==='dancer';
 // character styles that reuse the SIGNAL rig with their own colours (blue figure, white glow, pink figure)
-const STYLE={signal:null,blue:{fill:0x1230ff,line:0xa8d4ff,glow:0xd8ecff},white:{fill:0x000000,line:0xffffff,glow:0xffffff},pink:{fill:0x12020c,line:0xff6ec7,glow:0xffc4e6}}[window.__CHAR]||null;
+// every skill has its own look; all of them use the same acting engine, so each one acts out the voice
+const STYLES={
+  signal:null,
+  blue:{fill:0x1230ff,line:0xa8d4ff,glow:0xd8ecff},
+  white:{fill:0x000000,line:0xffffff,glow:0xffffff},
+  pink:{fill:0x12020c,line:0xff6ec7,glow:0xffc4e6,env:0xb0407e},
+  human:{fill:0xb98a64,line:0xffffff,glow:0xffffff,muscle:1.25},
+  spartan:{fill:0x170a28,line:0xb36bff,glow:0xff8a3d,crest:true,env:0x8a4ad6,bg:0x0b0414},
+  kinetic:{fill:0x0b1a3c,line:0x4aa8ff,glow:0xbfe2ff,env:0x2f6fd6,bg:0x020818},
+  kineticO:{fill:0x1e0e04,line:0xff8a2a,glow:0xffd2a0,env:0xb85a14,bg:0x0c0602},
+  sky:{fill:0xffffff,line:0x2a6cff,glow:0x2a6cff,env:0x6aa0ff,bg:0x9fd0ff},
+  glass:{fill:0x072a33,line:0x7ff6ff,glow:0xd0fbff,env:0x2aa0b0,bg:0x020d12},
+  doc:{fill:0x0e0b07,line:0xe0cfa8,glow:0xfff0cc,env:0x7a6a4a,bg:0x070604},
+  kids:{fill:0xffb347,line:0xffffff,glow:0xffffff,bigHead:1.35,env:0x6a8cff,bg:0x14244a},
+};
+const STYLE=STYLES[window.__CHAR]||null;
 const RGB=!DANCER&&!STYLE;
 import {pickAction} from './keywords.js';
 
@@ -36,7 +51,11 @@ function pts(n,area,size,tex=glowTex){const g=new THREE.BufferGeometry();const a
 
 // ---------- actors ----------
 const hero=DANCER?makeDancer():makeSignal();scene.add(hero.root);
-if(STYLE){FILL.color.setHex(STYLE.fill);LINE.color.setHex(STYLE.line);GLOW.color.setHex(STYLE.glow);}else{FILL.color.setHex(0);LINE.color.setHex(0xffffff);GLOW.color.setHex(0xffffff);}
+if(STYLE){FILL.color.setHex(STYLE.fill);LINE.color.setHex(STYLE.line);GLOW.color.setHex(STYLE.glow);
+  if(STYLE.bg!==undefined)R.setClearColor(STYLE.bg);
+  if(STYLE.muscle){hero.torso.scale.x*=STYLE.muscle;hero.torso.scale.z*=1.1;[hero.armL,hero.armR].forEach(a=>a.sh.children[0]&&a.sh.children[0].scale.set(STYLE.muscle,1,STYLE.muscle));}
+  if(STYLE.bigHead)hero.head.scale.setScalar(STYLE.bigHead);
+  if(STYLE.crest){const cr=part(new THREE.CylinderGeometry(.42,.42,.07,28,1,false,0,Math.PI),1.06);cr.rotation.set(0,0,Math.PI/2);cr.rotation.order='ZYX';cr.position.set(0,.36,0);cr.rotation.y=Math.PI/2;hero.head.add(cr);}}else{FILL.color.setHex(0);LINE.color.setHex(0xffffff);GLOW.color.setHex(0xffffff);}
 // backup crew joins whenever the dancer dances
 const crew=DANCER?[makeCrew(),makeCrew()]:[];crew.forEach((c,i)=>{c.root.position.set(i?2.0:-2.0,0,-2.4);c.root.visible=false;scene.add(c.root);});
 const DMOVES=['dance','hatTip','glide','leanKick','spin','toeStand','freeze'];
@@ -100,7 +119,7 @@ const ENV={
     W(new THREE.BoxGeometry(1,2,.05),2.9,1,1.76,h);
     const c=makeCar();c.position.set(-4.5,0,-3.5);c.rotation.y=.5;env.add(c);},
 };
-function setMood(m){lineMat.color.setHex(MOOD[m]||MOOD.none);}
+function setMood(m){lineMat.color.setHex(m&&MOOD[m]?MOOD[m]:(STYLE&&STYLE.env)||MOOD.none);}
 function buildEnv(name){scene.remove(env);env=new THREE.Group();scene.add(env);movers=[];(ENV[name]||ENV.void)();envName=name;cinema();}
 // cinematic depth in every scene: a soft light cone from above + slow floating dust
 function cinema(){
