@@ -1,11 +1,9 @@
 // SIGNAL Studio: voice in -> SIGNAL acts out every line -> 9:16 MP4 out
 const $=id=>document.getElementById(id);
 const st=(m,bad)=>{$('st').textContent=m;$('st').className='st'+(bad?' err':'');};
-let mode='auto',ready=false,playing=false,n=0;
-try{$('pw').value=localStorage.getItem('sig_pw')||'';}catch{}
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;
-  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['auto','srt','text'].forEach(m=>$('m-'+m).hidden=m!==mode);});
-
+let lang='en',ready=false,n=0;window.__CHAR='signal';
+$('char').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;window.__CHAR=b.dataset.c;document.querySelectorAll('#char button').forEach(x=>x.classList.toggle('on',x===b));});
+$('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;document.querySelectorAll('#lang button').forEach(x=>x.classList.toggle('on',x===b));});
 // ---- cues ----
 function chunk(words){ // words: [{w,s,e}] -> cues of 2-4 words ending on punctuation
   const out=[];let cur=[];
@@ -18,12 +16,25 @@ function parseSRT(t){const tm=x=>{const[h,m,s]=x.replace(',','.').split(':');ret
   return t.replace(/\r/g,'').trim().split(/\n\s*\n/).map(b=>{const L=b.split('\n');const i=L.findIndex(l=>l.includes('-->'));if(i<0)return null;const [a,z]=L[i].split('-->').map(s=>s.trim());return {s:tm(a),e:tm(z),text:L.slice(i+1).join(' ').trim()};}).filter(Boolean);}
 function fromText(t,dur){const ws=t.trim().split(/\s+/).filter(Boolean);const tot=ws.reduce((a,w)=>a+w.length+2,0);let c=.15;const usable=dur-.4;
   return chunk(ws.map(w=>{const d=(w.length+2)/tot*usable;const o={w,s:c,e:c+d*.92};c+=d;return o;}));}
+// ---- auto SRT: voice/video -> small mono WAV -> /api/transcribe (ElevenLabs Scribe, owner-only function) ----
+async function toWavBlob(file){
+  const buf=await file.arrayBuffer();const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();
+  const dec=await new Promise((ok,no)=>ac.decodeAudioData(buf.slice(0),ok,no));ac.close&&ac.close();
+  const sr=dec.duration>120?8000:16000,len=Math.ceil(dec.duration*sr);const off=new OfflineAudioContext(1,len,sr);const src=off.createBufferSource();src.buffer=dec;src.connect(off.destination);src.start();
+  const d=(await off.startRendering()).getChannelData(0);const out=new DataView(new ArrayBuffer(44+d.length*2));const w=(o,s)=>{for(let i=0;i<s.length;i++)out.setUint8(o+i,s.charCodeAt(i));};
+  w(0,'RIFF');out.setUint32(4,36+d.length*2,true);w(8,'WAVEfmt ');out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,1,true);out.setUint32(24,sr,true);out.setUint32(28,sr*2,true);out.setUint16(32,2,true);out.setUint16(34,16,true);w(36,'data');out.setUint32(40,d.length*2,true);
+  for(let i=0;i<d.length;i++){const v=Math.max(-1,Math.min(1,d[i]));out.setInt16(44+i*2,v<0?v*32768:v*32767,true);}
+  return new Blob([out.buffer],{type:'audio/wav'});
+}
 async function auto(file){
-  const pw=$('pw').value.trim();if(!pw)throw new Error('Geli owner password-ka.');try{localStorage.setItem('sig_pw',pw)}catch{}
-  if(file.size>4.4e6)throw new Error('Codku waa ka weyn yahay 4.4 MB. Isticmaal MP3 yar (≤3 daqiiqo).');
-  st('ElevenLabs ayaa erayada qoraya… (10–40 s)');
-  const r=await fetch('/api/transcribe',{method:'POST',headers:{'content-type':file.type||'audio/mpeg','x-owner-pass':pw},body:file});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||j.detail?.message||('Qalad '+r.status));
+  st('Codka ayaa la diyaarinayaa…');const wav=await toWavBlob(file);
+  if(wav.size>4.4e6)throw new Error('Codku aad buu u dheer yahay (ugu badnaan ~4 daqiiqo).');
+  st('Erayada ayaa la qorayaa (SRT auto)… 10–40 ilbiriqsi');
+  let pw='';try{pw=localStorage.getItem('sig_pw')||'';}catch{}
+  let r=await fetch('/api/transcribe',{method:'POST',headers:{'content-type':'audio/wav','x-owner-pass':pw},body:wav});
+  if(r.status===401){pw=prompt('Owner password (OWNER_PASS):')||'';try{localStorage.setItem('sig_pw',pw)}catch{}
+    r=await fetch('/api/transcribe',{method:'POST',headers:{'content-type':'audio/wav','x-owner-pass':pw},body:wav});}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Qalad '+r.status));
   const words=stripTags((j.words||[]).filter(w=>w.type==='word').map(w=>({w:w.text,s:w.start,e:w.end})));
   if(!words.length)throw new Error('Eray lama helin codka.');return chunk(words);
 }
@@ -31,14 +42,12 @@ const dur=a=>new Promise(r=>{if(a.duration&&isFinite(a.duration))return r(a.dura
 
 // ---- build ----
 $('go').addEventListener('click',async()=>{
-  const f=$('aud').files[0];if(!f)return st('Marka hore codka dooro.',true);
+  const f=$('aud').files[0];if(!f)return st('Marka hore geli codka ama video-ga (tallaabada 1).',true);
   $('go').disabled=true;$('play').disabled=$('rec').disabled=true;$('dlrow').innerHTML='';
   try{
     const au=$('au');au.src=URL.createObjectURL(f);const D=await dur(au);
-    let cues;
-    if(mode==='auto')cues=await auto(f);
-    else if(mode==='srt'){const s=$('srt').files[0];if(!s)throw new Error('SRT dooro.');cues=parseSRT(await s.text());}
-    else{const t=$('txt').value;if(!t.trim())throw new Error('Qoraalka geli.');cues=fromText(t,D);}
+    let cues;const sf=$('srt').files[0];
+    cues=sf?parseSRT(await sf.text()):await auto(f);
     if(!cues.length)throw new Error('Sadarro lama helin.');
     window.__CUES=cues;
     const old=$('gl'),gl=old.cloneNode();old.replaceWith(gl); // fresh WebGL canvas per voice
@@ -83,7 +92,10 @@ $('rec').addEventListener('click',async()=>{
   const stream=new MediaStream([...out.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
   const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6});const parts=[];rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
   rec.onstop=()=>{const ext=type.startsWith('video/mp4')?'mp4':'webm';const url=URL.createObjectURL(new Blob(parts,{type}));
-    $('dlrow').innerHTML='';const l=document.createElement('a');l.className='dl';l.href=url;l.download='SIGNAL_reel.'+ext;l.textContent='⬇ Soo deji SIGNAL_reel.'+ext;$('dlrow').appendChild(l);
+    $('dlrow').innerHTML='';const blob=new Blob(parts,{type});
+    if(window.claude&&window.claude.use){const btn=document.createElement('button');btn.className='btn';btn.type='button';btn.textContent='⬇ SOO DEJI '+ext.toUpperCase();
+      btn.onclick=async()=>{try{const d=await window.claude.use('downloads');if(!d)throw 0;await d.save({filename:'SIGNAL_reel.'+ext,data:blob});}catch(e){st('Lama soo dejin karo halkan.',true);}};$('dlrow').appendChild(btn);}
+    else{const l=document.createElement('a');l.className='dl';l.href=url;l.download='SIGNAL_reel.'+ext;l.textContent='⬇ Soo deji SIGNAL_reel.'+ext;$('dlrow').appendChild(l);}
     st(ext==='mp4'?'MP4 diyaar ✓':'Video diyaar ✓ (WebM — CapCut wuu furaa)');$('rec').disabled=false;};
   $('rec').disabled=true;st('Duubid… ha xidhin bogga ilaa codku dhammaado.');
   rec.start(500);await a.play();a.onended=()=>{setTimeout(()=>rec.state!=='inactive'&&rec.stop(),400);a.onended=null;};

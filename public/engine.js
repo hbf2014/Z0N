@@ -1,5 +1,6 @@
 // SIGNAL reel engine: cues.json (from SRT) -> every line acted out by SIGNAL, RGB-split render.
-import {THREE,makeSignal,pose,ACT,makeCar,renderRGB,part,FILL,LINE,GLOW} from './rig.js';
+import {THREE,makeSignal,makeDancer,makeCrew,pose,ACT,makeCar,renderRGB,part,FILL,LINE,GLOW} from './rig.js';
+const DANCER=window.__CHAR==='dancer';
 import {pickAction} from './keywords.js';
 
 const CUES=window.__CUES;          // [{s,e,text,act?,env?,prop?,fx?,second?}]
@@ -7,6 +8,7 @@ const END=Math.max(...CUES.map(c=>c.e))+.4;
 // a cue with no keyword borrows from the rest of its sentence (next cues), then from the cue before it
 const sentence=i=>{let t=CUES[i].text,j=i;while(!/[.!?]["']?$/.test(CUES[j].text)&&CUES[j+1]&&j-i<3){j++;t+=' '+CUES[j].text;}return t;};
 CUES.forEach((c,i)=>{let p=pickAction(c.text,i);
+  if(window.__CHAR==='dancer'&&(!p.k||/talk|idle|walk|point|wave|clap|celebrate/.test(p.act))){p={act:['dance','hatTip','glide','leanKick','dance','toeStand','freeze'][i%7],env:'stage',k:p.k};}
   if(!p.k){const q=pickAction(sentence(i),i);if(q.k)p=q;else if(i>0&&!/[.!?]["']?$/.test(CUES[i-1].text)&&CUES[i-1].act)p={...CUES[i-1],k:null};}for(const k of ['act','env','prop','fx','mood','second'])if(c[k]===undefined&&p[k]!==undefined)c[k]=p[k];
   const m=c.text.match(p.k||/$^/);c.kwPos=m?Math.min(.85,Math.max(.15,m.index/Math.max(1,c.text.length))):.5;c.kw=m?m[0].toLowerCase():'';});
 
@@ -30,7 +32,10 @@ function pts(n,area,size,tex=glowTex){const g=new THREE.BufferGeometry();const a
   g.setAttribute('position',new THREE.BufferAttribute(a,3));const p=new THREE.Points(g,new THREE.PointsMaterial({size,map:tex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));p.userData.base=a.slice();return p;}
 
 // ---------- actors ----------
-const hero=makeSignal();scene.add(hero.root);
+const hero=DANCER?makeDancer():makeSignal();scene.add(hero.root);
+// backup crew joins whenever the dancer dances
+const crew=DANCER?[makeCrew(),makeCrew()]:[];crew.forEach((c,i)=>{c.root.position.set(i?2.0:-2.0,0,-2.4);c.root.visible=false;scene.add(c.root);});
+const DMOVES=['dance','hatTip','glide','leanKick','spin','toeStand','freeze'];
 function makeSecond(kind){const B=makeSignal();
   if(kind==='mother'||kind==='partner'){ // hijab outline + long robe
     const hj=part(new THREE.SphereGeometry(.46,28,18),1.05);hj.position.y=.02;B.head.add(hj);
@@ -58,6 +63,9 @@ function clearProps(){for(const k in props){props[k].parent&&props[k].parent.rem
 let env=new THREE.Group();scene.add(env);let envName='',movers=[],fx=null,fxName='';
 function grid(){const g=new THREE.GridHelper(40,40,MOOD.none,MOOD.none);g.material.transparent=true;g.material.opacity=.25;env.add(g);return g;}
 const ENV={
+  stage(){const f=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshBasicMaterial({color:0x050608}));f.rotation.x=-Math.PI/2;env.add(f);
+    for(let i=0;i<7;i++){const b=new THREE.Mesh(new THREE.PlaneGeometry(.06,9),new THREE.MeshBasicMaterial({color:i%2?0xff8a1f:0xdff3ff,transparent:true,opacity:.25,blending:THREE.AdditiveBlending}));b.position.set(-4.5+i*1.5,4.5,-5);b.rotation.z=(i-3)*.12;env.add(b);}
+    const r=new THREE.Mesh(new THREE.RingGeometry(1.2,1.24,64),new THREE.MeshBasicMaterial({color:0xff8a1f,transparent:true,opacity:.6}));r.rotation.x=-Math.PI/2;r.position.y=.01;env.add(r);},
   void(){grid();const r=new THREE.Mesh(new THREE.RingGeometry(1.1,1.13,64),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5}));r.rotation.x=-Math.PI/2;r.position.y=.01;env.add(r);},
   room(){grid();W(new THREE.BoxGeometry(3.6,.55,2.1),-.2,.28,-.4);W(new THREE.BoxGeometry(.2,1.4,2.2),-2.05,.7,-.4);
     W(new THREE.BoxGeometry(2.2,1.8,.05),1.6,2.5,-2.6);for(let i=1;i<6;i++)W(new THREE.BoxGeometry(2.2,.01,.01),1.6,1.6+i*.3,-2.55);W(new THREE.BoxGeometry(14,.01,.01),0,4.2,-2.6);},
@@ -161,7 +169,8 @@ window.setT=(T)=>{
   let ci=CUES.findIndex((c,i)=>T>=c.s&&(i===CUES.length-1||T<CUES[i+1].s));if(ci<0)ci=0;
   const c=CUES[ci];if(ci!==cur){cur=ci;stage(c);}
   const tl=T-c.s,D=(CUES[ci+1]?CUES[ci+1].s:END)-c.s;
-  pose(hero,ACT[c.act](tl));
+  pose(hero,(ACT[c.act]||ACT.dance)(tl));if(c.act==='dance'||c.act==='glide')hero.root.rotation.y=Math.sin(tl*1.2)*.5;
+  crew.forEach((cr,i)=>{cr.root.visible=DANCER&&['dance','hatTip','glide','leanKick','toeStand','freeze'].includes(c.act);if(cr.root.visible)pose(cr,ACT[(i?'dance':'glide')](tl+i*.25));});
   if(c.second&&seconds[c.second]){const S2=seconds[c.second];pose(S2,c.act==='hug'?ACT.hug(tl+.5):c.act==='give'?{aL:[-1.1,.2,0,-.4],aR:[-1.1,.2,0,-.4]}:ACT.idle(tl));if(c.act==='hug')S2.neck.rotation.z=.15;}
   if(car){car.position.x=0;car.wheels.forEach(w=>w.rotation.z=-T*8);car.steer.rotation.z=Math.sin(T*1.3)*.4;}
   movers.forEach(m=>m(T,c));updateFx(T,tl);
@@ -169,9 +178,9 @@ window.setT=(T)=>{
   camAt(c,tl,D,ci);
   // glitch burst on each cut: stronger RGB split + random dropouts
   const burst=1-seg(tl,0,.28);
-  hero.parts.forEach((p,i)=>{p.visible=burst>.05?((i*7+Math.floor(T*30))%5!==0):((i*13+Math.floor(T*30))%97!==0);});
+  if(!DANCER)hero.parts.forEach((p,i)=>{p.visible=burst>.05?((i*7+Math.floor(T*30))%5!==0):((i*13+Math.floor(T*30))%97!==0);});
   window.__burst=burst;canvas.style.transform=burst>.05&&false?`translateX(${(Math.sin(T*90)*10*burst).toFixed(1)}px)`:'none';
-  R.clear();renderRGB(R,scene,cam,.03+burst*.12+Math.abs(Math.sin(T*1.7))*.01);
+  R.clear();if(DANCER){R.render(scene,cam);}else renderRGB(R,scene,cam,.03+burst*.12+Math.abs(Math.sin(T*1.7))*.01);
   captions(T,ci);
 };
 window.ready=true;window.setT(0);

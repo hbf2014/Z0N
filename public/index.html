@@ -31,16 +31,16 @@ a.dl{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;borde
 <header><div><h1>SIGNAL STUDIO</h1><p class="sub">Cod geli → SIGNAL wuxuu falayaa wax kasta oo codku sheego → MP4 9:16</p></div></header>
 <main>
 <section class="card">
-  <label for="aud">1 · Codka (MP3 / M4A / WAV)</label>
-  <input id="aud" type="file" accept="audio/*,video/mp4">
-  <label>2 · Erayada codka</label>
-  <div class="tabs"><button type="button" class="on" data-m="auto">AUTO (ElevenLabs)</button><button type="button" data-m="srt">SRT</button><button type="button" data-m="text">QORAAL</button></div>
-  <div id="m-auto"><label for="pw">Owner password</label><input id="pw" type="password" autocomplete="current-password" placeholder="Password-ka Studio-ga"></div>
-  <div id="m-srt" hidden><label for="srt">SRT file</label><input id="srt" type="file" accept=".srt,text/plain"></div>
-  <div id="m-text" hidden><label for="txt">Qoraalka codka (wakhtiga si siman ayaa loo qaybinayaa)</label><textarea id="txt" placeholder="This was me. Lazy. Lost..."></textarea></div>
-  <div class="row"><button class="btn" id="go" type="button">SAMEE VIDEO</button></div>
-  <div class="st" id="st"></div>
-  <details open><summary>Sadar kasta iyo ficilka SIGNAL</summary><table id="tbl"></table></details>
+  <label for="aud" style="font-size:18px;color:#fff">1 · Geli codka ama video-ga</label>
+  <input id="aud" type="file" accept="audio/*,video/*">
+  <label style="font-size:18px;color:#fff">2 · Jilaha</label>
+  <div class="tabs" id="char"><button type="button" class="on" data-c="signal">SIGNAL</button><button type="button" data-c="dancer">DANCER 🎩</button></div>
+  <label style="font-size:18px;color:#fff">3 · Luqadda codka</label>
+  <div class="tabs" id="lang"><button type="button" class="on" data-l="en">ENGLISH</button><button type="button" data-l="so">SOOMAALI</button></div>
+  <div class="row"><button class="btn" id="go" type="button" style="width:100%">4 · SAMEE VIDEO</button></div>
+  <div class="st" id="st">Erayada codka si toos ah ayaa loo qorayaa (SRT auto) — waxba ha qorin.</div>
+  <details><summary>Ficilka SIGNAL ee sadar kasta</summary><table id="tbl"></table></details>
+  <details><summary>Ikhtiyaari: haddii aad SRT diyaar ah haysato</summary><input id="srt" type="file" accept=".srt,text/plain" style="margin-top:8px"></details>
 </section>
 <section>
   <div class="stage"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="out" width="1080" height="1920"></canvas></div>

@@ -131,3 +131,71 @@ export function renderRGB(renderer,scene,cam,amt=.035){
   }
   gl.colorMask(true,true,true,true);cam.position.copy(p0);cam.updateMatrixWorld();
 }
+
+// ---------- DANCER: Neon Fedora Dancer + backup crew (dance skill palette) ----------
+const ICE=0xdff3ff, EMBER=0xff8a1f, GOLD=0xffc74a;
+const lineOf=c=>new THREE.MeshBasicMaterial({color:c,side:THREE.BackSide});
+const glowOf=c=>new THREE.MeshBasicMaterial({color:c});
+function partC(geo,s,lm){const m=new THREE.Mesh(geo,FILL);const h=new THREE.Mesh(geo,lm);h.scale.setScalar(s);m.add(h);return m;}
+function rigBody(lm){
+  const cap=(r,l)=>partC(new THREE.CapsuleGeometry(r,Math.max(.01,l),6,16),1.13,lm);
+  const sph=r=>partC(new THREE.SphereGeometry(r,32,20),1.07,lm);
+  const limbC=(parent,x,y,len,r)=>{const p=new THREE.Group();p.position.set(x,y,0);parent.add(p);const m=cap(r,len-r*2);m.position.y=-len/2;p.add(m);const e=new THREE.Group();e.position.y=-len;p.add(e);return {p,e,m};};
+  const root=new THREE.Group(),hips=new THREE.Group();hips.position.y=.92;root.add(hips);
+  const spine=new THREE.Group();hips.add(spine);
+  const torso=cap(.3,.34);torso.position.y=.37;torso.scale.set(1.08,1,.85);spine.add(torso);
+  const pelvis=cap(.25,.1);pelvis.rotation.z=Math.PI/2;pelvis.position.y=.03;spine.add(pelvis);
+  const neck=new THREE.Group();neck.position.y=.74;spine.add(neck);
+  const head=new THREE.Group();head.position.y=.33;neck.add(head);
+  const skull=sph(.3);head.add(skull);
+  const B={root,hips,spine,neck,head,torso,eyes:[],parts:[]};
+  const arm=s=>{const u=limbC(spine,s*.36,.62,.36,.095);const l=limbC(u.e,0,0,.34,.09);const h=sph(.1);h.position.y=-.05;l.e.add(h);u.p.rotation.z=s*.1;return {sh:u.p,el:l.p,hand:l.e,up:u.m,lo:l.m};};
+  const leg=s=>{const u=limbC(hips,s*.15,0,.45,.12);const l=limbC(u.e,0,0,.42,.11);const shoe=partC(new THREE.BoxGeometry(.2,.11,.42),1.08,lm);shoe.position.set(0,-.03,.09);l.e.add(shoe);return {hip:u.p,knee:l.p,foot:l.e,up:u.m,lo:l.m};};
+  B.armL=arm(1);B.armR=arm(-1);B.legL=leg(1);B.legR=leg(-1);
+  return B;
+}
+function fedora(head,lm,band){
+  const hat=new THREE.Group();hat.position.y=.12;hat.rotation.x=.18;head.add(hat); // tilted forward: face stays in shadow
+  const crown=partC(new THREE.CylinderGeometry(.27,.33,.32,28),1.05,lm);crown.position.y=.16;hat.add(crown);
+  const dent=new THREE.Mesh(new THREE.TorusGeometry(.12,.012,6,24),glowOf(ICE));dent.rotation.x=Math.PI/2;dent.position.y=.325;hat.add(dent);
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(.56,.56,.025,40),FILL);hat.add(brim);
+  const edge=new THREE.Mesh(new THREE.TorusGeometry(.56,.02,8,64),glowOf(ICE));edge.rotation.x=Math.PI/2;hat.add(edge);
+  if(band){for(let i=0;i<18;i++){const a=i/18*Math.PI*2;const d=new THREE.Mesh(new THREE.SphereGeometry(.026,8,6),glowOf(band));d.position.set(Math.sin(a)*.335,.045,Math.cos(a)*.335);hat.add(d);}}
+  return hat;
+}
+const tube=(len,c,x,y,z,rz=0)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,len,6),glowOf(c));m.position.set(x,y,z);m.rotation.z=rz;return m;};
+export function makeDancer(variant='classic'){
+  const outline=variant==='ember'?EMBER:ICE, tieC=variant==='ember'?ICE:variant==='gold'?GOLD:EMBER;
+  const lm=lineOf(outline);const B=rigBody(lm);
+  fedora(B.head,lm,EMBER);
+  const S=B.spine;
+  // lapels + hem
+  S.add(tube(.42,outline,.1,.5,.27,.35));S.add(tube(.42,outline,-.1,.5,.27,-.35));S.add(tube(.6,outline,0,.04,.26,Math.PI/2));
+  // pixel LED tie
+  for(let r=0;r<7;r++)for(let c=0;c<(r<5?3:2);c++){const d=new THREE.Mesh(new THREE.BoxGeometry(.028,.028,.01),glowOf(tieC));d.position.set((c-(r<5?1:.5))*.034,.62-r*.055,.285);S.add(d);}
+  // chest pocket LEDs
+  for(let i=0;i<4;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.014,6,4),glowOf(EMBER));d.position.set(-.13-i*.02,.5+(i%2)*.012,.27);S.add(d);}
+  // neon trouser stripes (front of each leg)
+  [B.legL,B.legR].forEach(L=>{L.up.add(tube(.4,outline,0,0,.13));L.lo.add(tube(.38,outline,0,0,.12));});
+  // sleeve cuffs
+  [B.armL,B.armR].forEach(A=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.1,.012,6,20),glowOf(outline));r.rotation.x=Math.PI/2;r.position.y=-.14;A.lo.add(r);});
+  B.root.traverse(o=>{if(o.isMesh&&o.material!==lm)B.parts.push(o);});B.isDancer=true;
+  return B;
+}
+export function makeCrew(){
+  const lm=lineOf(ICE);const B=rigBody(lm);fedora(B.head,lm,null);const S=B.spine;
+  for(let i=-2;i<=2;i++){const t=tube(.55,EMBER,i*.09,.38,.27-Math.abs(i)*.02);S.add(t);}
+  for(let i=0;i<3;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.02,8,6),glowOf(GOLD));b.position.set(0,.5-i*.12,.29);S.add(b);}
+  const bow=new THREE.Group();bow.position.set(0,.68,.27);S.add(bow);[-1,1].forEach(s=>{const w=new THREE.Mesh(new THREE.ConeGeometry(.05,.09,4),glowOf(GOLD));w.rotation.z=s*Math.PI/2;w.position.x=s*.045;bow.add(w);});
+  [B.legL,B.legR].forEach(L=>{L.up.add(tube(.4,EMBER,0,0,.13));L.lo.add(tube(.38,EMBER,0,0,.12));});
+  B.root.traverse(o=>{if(o.isMesh&&o.material!==lm)B.parts.push(o);});
+  return B;
+}
+// extra dance moves for the dancer
+Object.assign(ACT,{
+  hatTip:t=>({spine:-.05,head:.2,aR:[-2.5,.3,0,-1.6],aL:[.1,.2,0,-.3],lL:[0,.1,0],lR:[-.15,.05,.3]}),
+  leanKick:t=>{const k=(Math.sin(t*4)+1)/2;return {spine:-.35,head:-.2,aL:[.6,.5,0,-.4],aR:[.6,.5,0,-.4],lL:[0,.08,.2],lR:[-1.3*k,.1,.2*k]};},
+  toeStand:t=>({spine:-.05,head:.1,aL:[-.2,.4,0,-1.3,.4],aR:[-.2,.4,0,-1.3,.4],lL:[.15,.05,.1],lR:[.15,.05,.1],hipY:1.0}),
+  glide:t=>{const f=t*3.5,s=Math.sin(f);return {spine:.05,aL:[s*.4,.2,0,-.6],aR:[-s*.4,.2,0,-.6],lL:[-Math.max(0,s)*.3,0,Math.max(0,s)*.5],lR:[-Math.max(0,-s)*.3,0,Math.max(0,-s)*.5]};},
+  freeze:t=>({spine:.1,head:-.1,aR:[-1.57,0,0,0],aL:[-.3,1.2,0,-1.5],lL:[-.3,.25,.4],lR:[.2,.25,0]}),
+});

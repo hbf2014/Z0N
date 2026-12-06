@@ -6,8 +6,9 @@ import type { Config } from "@netlify/functions"
 //   OWNER_PASS          – the password typed in SIGNAL Studio
 export default async (req: Request) => {
   if (req.method !== "POST") return Response.json({ error: "POST only" }, { status: 405 })
+  // The site itself is private (Netlify team login). OWNER_PASS is an optional second lock.
   const pass = Netlify.env.get("OWNER_PASS")
-  if (!pass || req.headers.get("x-owner-pass") !== pass) return Response.json({ error: "Password-ka waa khalad." }, { status: 401 })
+  if (pass && req.headers.get("x-owner-pass") !== pass) return Response.json({ error: "Password-ka waa khalad." }, { status: 401 })
   const key = Netlify.env.get("ELEVENLABS_API_KEY")
   if (!key) return Response.json({ error: "ELEVENLABS_API_KEY lama dhigin Netlify." }, { status: 500 })
 
