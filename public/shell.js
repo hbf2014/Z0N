@@ -90,6 +90,12 @@ $('vTags').innerHTML=TAGS.map((t,i)=>`<button class="chip" type="button" data-i=
 $('vTags').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const ta=$('vTxt'),t=TAGS[+b.dataset.i]+' ',s=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,s)+t+ta.value.slice(s);ta.focus();});
 $('vTxt').value=load('um_vdraft','');$('vTxt').addEventListener('input',()=>save('um_vdraft',$('vTxt').value));
 let lastVoice=null;
+// load every voice of his ElevenLabs account (7, Bill Adams, …) into the voice list
+(async()=>{try{const r=await fetch('/api/voices');if(!r.ok)return;const {voices}=await r.json();if(!voices?.length)return;
+  const sel=$('vVoice'),cur=sel.value;const own=voices.filter(v=>v.cat!=='premade'),rest=voices.filter(v=>v.cat==='premade');
+  sel.innerHTML=[['Codadkaaga',own],['ElevenLabs',rest]].filter(g=>g[1].length).map(([g,l])=>`<optgroup label="${g}">${l.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}${v.gender?' · '+esc(v.gender):''}</option>`).join('')}</optgroup>`).join('');
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+  const oc=$('ocVoice');if(oc){oc.innerHTML=sel.innerHTML;oc.value=sel.value;}}catch{}})();
 async function makeVoice(text,voice,model){return await postAudio('/api/tts',{text,voice_id:voice,model_id:model});}
 $('vGo').addEventListener('click',async()=>{const t=$('vTxt').value.trim();if(!t)return setSt('vSt','Marka hore qoraal geli.',true);
   $('vGo').disabled=true;setSt('vSt','Codka 7 wuu hadlayaa… (10–60 s)');
@@ -120,7 +126,7 @@ $('ocGo').addEventListener('click',async()=>{const idea=$('ocIdea').value.trim()
     const raw=await ayiStream([{role:'user',content:`Idea: ${idea}\nLength: ${$('ocLen').value} seconds.`}],'script',()=>{});
     const script=(scriptOf(raw)||raw).trim();addLib({kind:'script',title:'Script — Hal riix',text:script});mark(0,'ok');
     mark(1,'on');setSt('ocSt','Codka 7 wuu akhrinayaa…');
-    const v=await makeVoice(script,'RRSNelq46lVrKVqMgLql','eleven_v3');showVoice(v,script);mark(1,'ok');
+    const v=await makeVoice(script,($('ocVoice')&&$('ocVoice').value)||'RRSNelq46lVrKVqMgLql','eleven_v3');showVoice(v,script);mark(1,'ok');
     mark(2,'on');setSt('ocSt','Erayada iyo wakhtiga… kadib SIGNAL');
     let ch=$('ocChar').value;if(ch==='mix'){const all=['signal','dancer','blue','white','pink'];const n=load('um_mix',0);ch=all[n%all.length];save('um_mix',n+1);}
     document.querySelector(`#char button[data-c="${ch}"]`)?.click();
