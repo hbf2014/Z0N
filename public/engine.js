@@ -183,7 +183,7 @@ function camAt(c,tl,D,ci){
   const n=c.shots.length,sd=D/n,si=Math.min(n-1,Math.floor(tl/sd)),u=clamp((tl-si*sd)/sd),e=ease(u),sh=c.shots[si];
   window.__shotCut=tl-si*sd; // time since the last cut (for the flash)
   const head=new THREE.Vector3();hero.head.getWorldPosition(head);
-  const bx=c.act==='drive'&&car?car.position.x:hero.root.position.x;
+  const bx=c.act==='drive'&&car?car.position.x:hero.root.position.x+((c.act==='lie'||c.act==='sleep')?1.0:0);
   const body=new THREE.Vector3(bx,c.act==='lie'||c.act==='sleep'?.9:1.25,hero.root.position.z);
   const side=(ci+si)%2?1:-1;let pos,look=body.clone(),fov=38,roll=0;
   const at=(yaw,dist,h)=>new THREE.Vector3(look.x+Math.sin(yaw)*dist,h,look.z+Math.cos(yaw)*dist);
