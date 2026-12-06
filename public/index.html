@@ -114,6 +114,22 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-g
       <div class="row"><button class="btn alt" id="tpGo" type="button" style="flex:1">💡 MAWDUUCYADA MAANTA (5)</button></div>
       <div class="topics" id="topics"></div>
     </div>
+    <div class="oneclick" id="exCard" style="margin-top:16px">
+      <h1 style="font-size:26px">🎬 TUSAALE → VIDEO</h1>
+      <p class="sub">Video aad ka heshay TikTok (ama cod) geli, dooro skill, kadib qor sida aad rabto. Jilaha ayaa jilaya sadar kasta oo codka uu sheegayo, kamarado badan iyo lyrics/captions leh.</p>
+      <label class="sub" style="display:block;margin:6px 0">1 · Video-ga tusaalaha (TikTok → Share → <b>Save video</b>, kadib halkan ka dooro)</label>
+      <input type="file" id="exFile" accept="video/*,audio/*">
+      <input type="text" id="exLink" placeholder="(ikhtiyaari) link-ga TikTok — AYI ayaa xasuusanaya" style="margin-top:8px">
+      <label class="sub" style="display:block;margin:10px 0 6px">2 · Sida aad rabto u sheeg</label>
+      <textarea id="exInst" placeholder="Tusaale: skill Blue Glow, codkan isku dar lyrics, kamarado badan, jilaagu ha jilo sheekada sadar sadar"></textarea>
+      <div class="chips" id="exChips" style="margin:8px 0"></div>
+      <div class="row">
+        <select id="exChar" style="max-width:190px"><option value="auto">Skill: AUTO (qoraalka ka akhri)</option><option value="signal">SIGNAL</option><option value="dancer">DANCER 🎩</option><option value="blue">BLUE FIGURE</option><option value="white">WHITE GLOW</option><option value="pink">PINK</option><option value="human">HUMAN GLOW</option><option value="spartan">SPARTAN</option><option value="kinetic">KINETIC BLUE</option><option value="kineticO">KINETIC ORANGE</option><option value="sky">SKY</option><option value="glass">GLASS TECH</option><option value="doc">DOCUMENTARY</option><option value="kids">AZIM KIDS</option><option value="mix">MIX</option></select>
+        <select id="exVoice" style="flex:1;min-width:170px"><option value="orig">Codka video-ga (sida uu yahay)</option><option value="RRSNelq46lVrKVqMgLql">Codka 7 ku akhri erayada</option></select>
+      </div>
+      <div class="row"><button class="btn" id="exGo" type="button" style="flex:1">🎬 SAMEE VIDEO</button><button class="btn alt" id="exAyi" type="button" style="flex:1">🤖 AYI u dir</button></div>
+      <div class="st" id="exSt"></div>
+    </div>
     <div class="tiles">
       <a class="tile" href="#ayi"><div class="ic">🤖</div><b>AYI</b><span>La sheekeyso, script, fikrado, captions — wax kasta</span></a>
       <a class="tile" href="#voice"><div class="ic">🎙️</div><b>CODKA 7</b><span>Qoraal → codkaaga 7 (dareen + tags)</span></a>
@@ -247,4 +263,5 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}td{bord
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script type="module" src="app.js"></script>
 <script type="module" src="shell.js"></script>
+<script type="module" src="example.js"></script>
 </body></html>

@@ -106,5 +106,6 @@ $('rec').addEventListener('click',async()=>{
   rec.start(500);await a.play();a.onended=()=>{setTimeout(()=>rec.state!=='inactive'&&rec.stop(),400);a.onended=null;};
 });
 
+window.__toWav=toWavBlob;
 window.studioRun=(file)=>{window.__pendingFile=file;$('go').click();};
 window.studioReady=()=>ready;
