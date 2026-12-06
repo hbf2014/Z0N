@@ -18,7 +18,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 nav.side{display:flex;gap:6px;margin-inline-start:24px}
 nav.side a,nav.bot a{color:var(--mute);text-decoration:none;font-weight:700;font-size:14px;border-radius:12px;padding:8px 12px}
 nav.side a.on{color:#fff;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--p)}
-nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;grid-template-columns:repeat(6,1fr);background:rgba(10,5,20,.96);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;grid-template-columns:repeat(7,1fr);background:rgba(10,5,20,.96);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 nav.bot a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 2px}
 nav.bot a i{font-style:normal;font-size:20px}
 nav.bot a.on{color:#fff}nav.bot a.on i{filter:drop-shadow(0 0 8px var(--p))}
@@ -71,6 +71,13 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-g
 .bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:860px){.bgrid{grid-template-columns:1fr 1fr}}
 .idea{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;background:rgba(255,255,255,.03)}
 .idea p{margin:0 0 8px}
+.skgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.sk{background:linear-gradient(180deg,rgba(28,15,52,.78),rgba(14,8,28,.82));border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;animation:vin .4s both}
+.sk .h{display:flex;gap:10px;align-items:center}.sk .h span{font-size:26px}.sk .h b{font:400 20px Anton;letter-spacing:1px}
+.sk p{margin:0;color:var(--mute);font-size:14px;flex:1}.sk .tg{display:flex;gap:6px;flex-wrap:wrap}.sk .tg i{font-style:normal;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--mute)}
+.sk .tg i.site{color:#000;background:var(--g);border-color:var(--g);font-weight:800}
+.sk .ia{display:flex;gap:8px;flex-wrap:wrap}.sk .ia button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:700;font-size:13px}
+.sk .ia button.go{border:0;background:linear-gradient(160deg,var(--p),var(--p2));color:#fff}
 </style></head><body>
 <style>
 /* home */
@@ -89,7 +96,7 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-g
 .tile .ic{font-size:28px}.tile b{display:block;font:400 22px Anton;letter-spacing:1px;margin-top:6px}.tile span{font-size:13px;color:var(--mute)}
 </style>
 <header class="top"><img id="logo" alt=""><div class="brand">UNBROKEN <b>MIND</b></div>
-<nav class="side" id="nav1"><a href="#home">Home</a><a href="#ayi">AYI</a><a href="#voice">Codka 7</a><a href="#music">Muusig</a><a href="#studio">SIGNAL</a><a href="#library">Maktabad</a></nav>
+<nav class="side" id="nav1"><a href="#home">Home</a><a href="#ayi">AYI</a><a href="#voice">Codka 7</a><a href="#music">Muusig</a><a href="#studio">SIGNAL</a><a href="#skills">Skills</a><a href="#library">Maktabad</a></nav>
 <span class="who">@unbrokenmind69 · private</span></header>
 
 <section class="view" id="v-home">
@@ -112,7 +119,8 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-g
       <a class="tile" href="#voice"><div class="ic">🎙️</div><b>CODKA 7</b><span>Qoraal → codkaaga 7 (dareen + tags)</span></a>
       <a class="tile" href="#music"><div class="ic">🎵</div><b>MUUSIG</b><span>Muusig cusub oo copyright-free ah</span></a>
       <a class="tile" href="#studio"><div class="ic">⚡</div><b>SIGNAL</b><span>Cod/video → jilaha ayaa falaya → MP4</span></a>
-      <a class="tile" href="#library" style="grid-column:1/-1;min-height:0"><div class="ic">📚</div><b>MAKTABAD</b><span>Scripts-ka iyo codadka aad samaysay</span></a>
+      <a class="tile" href="#skills"><div class="ic">🧩</div><b>SKILLS</b><span>Dhammaan skills-kaaga — hal meel</span></a>
+      <a class="tile" href="#library"><div class="ic">📚</div><b>MAKTABAD</b><span>Scripts-ka iyo codadka aad samaysay</span></a>
     </div>
   </div>
 </section>
@@ -225,12 +233,16 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}td{bord
 .item .ia{display:flex;gap:6px;flex-wrap:wrap}.item .ia button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:6px 10px;min-height:38px;cursor:pointer;font-size:13px}
 .empty{color:var(--mute);border:1px dashed var(--line);border-radius:16px;padding:24px;text-align:center}
 </style>
+<section class="view" id="v-skills">
+  <h2>🧩 SKILLS</h2><p class="sub">Dhammaan skills-kaaga. <b style="color:var(--g)">SITE</b> = halkan ayaad hadda ku samayn kartaa. Kuwa kale: riix "Prompt Claude", ku dheji Claude — video buuxa ayuu kuu samaynayaa.</p>
+  <div class="skgrid" id="skgrid"></div>
+</section>
 <section class="view" id="v-library">
   <h2>📚 MAKTABAD</h2><p class="sub">Wax kasta oo aad samaysay waxay ku kaydsan yihiin browser-kan (scripts, codad, muusig).</p>
   <div class="lib" id="lib"></div>
 </section>
 
-<nav class="bot" id="nav2"><a href="#home"><i>🏠</i>Home</a><a href="#ayi"><i>🤖</i>AYI</a><a href="#voice"><i>🎙️</i>Codka</a><a href="#music"><i>🎵</i>Muusig</a><a href="#studio"><i>⚡</i>SIGNAL</a><a href="#library"><i>📚</i>Maktabad</a></nav>
+<nav class="bot" id="nav2"><a href="#home"><i>🏠</i>Home</a><a href="#ayi"><i>🤖</i>AYI</a><a href="#voice"><i>🎙️</i>Codka</a><a href="#music"><i>🎵</i>Muusig</a><a href="#studio"><i>⚡</i>SIGNAL</a><a href="#skills"><i>🧩</i>Skills</a><a href="#library"><i>📚</i>Maktabad</a></nav>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script type="module" src="app.js"></script>

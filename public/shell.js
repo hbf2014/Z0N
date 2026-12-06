@@ -5,13 +5,14 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const setSt=(id,m,bad)=>{$(id).textContent=m;$(id).className='st'+(bad?' err':'');};
 
+import {SKILLS} from './skills.js';
 // ---------- logo ----------
 {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.strokeStyle='#e9d6ff';g.lineCap='round';g.shadowColor='#b36bff';g.shadowBlur=10;
  const br=(x,y,a,l,w,d)=>{if(!d)return;const x2=x+Math.cos(a)*l,y2=y+Math.sin(a)*l;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();br(x2,y2,a-.48,l*.72,w*.68,d-1);br(x2,y2,a+.48,l*.72,w*.68,d-1);if(d>2)br(x2,y2,a,l*.6,w*.6,d-2);};
  br(64,118,-Math.PI/2,40,7,6);$('logo').src=c.toDataURL();}
 
 // ---------- router ----------
-const VIEWS=['home','ayi','voice','music','studio','library'];
+const VIEWS=['home','ayi','voice','music','studio','skills','library'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
   VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
@@ -166,3 +167,14 @@ $('bGo').addEventListener('click',()=>{const t=$('bTopic').value.trim();if(!t){$
   $('brief').hidden=true;$('mMine').classList.remove('on');sendAyi();});
 // a script reply also gets "⚡ Video" (voice + SIGNAL in one go)
 const _msgEl=msgEl;
+
+// ---------- Skills page ----------
+$('skgrid').innerHTML=SKILLS.map((k,i)=>`<div class="sk" style="animation-delay:${i*.03}s"><div class="h"><span>${k.e}</span><b>${esc(k.name)}</b></div><p>${esc(k.so)}</p>
+  <div class="tg">${k.site?'<i class="site">SITE</i>':''}${k.tags.map(t=>`<i>${esc(t)}</i>`).join('')}</div>
+  <div class="ia">${k.site?`<button class="go" data-go="${i}">▶ Halkan ku samee</button>`:''}<button data-ayi="${i}">🤖 AYI</button><button data-cp="${i}">📋 Prompt Claude</button></div></div>`).join('');
+$('skgrid').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  const k=SKILLS[+(b.dataset.go??b.dataset.ayi??b.dataset.cp)];
+  if(b.dataset.go!==undefined){$('bChar').value=k.site;go('ayi');$('brief').hidden=false;$('mMine').classList.add('on');$('bTopic').focus();}
+  if(b.dataset.ayi!==undefined){go('ayi');$('ayiIn').value=`Skill-ka "${k.name}" (${k.id}) ii sharax, kadib ii qor script viral ah oo ku habboon.`;sendAyi();}
+  if(b.dataset.cp!==undefined){const txt=`/${k.id} — ii samee video 9:16 ah oo Unbroken Mind ah. Mawduuca: `;try{await navigator.clipboard.writeText(txt);b.textContent='✓ La koobiyay';}catch{b.textContent=txt;}}
+});
