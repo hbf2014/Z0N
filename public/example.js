@@ -27,3 +27,21 @@ $('exGo').addEventListener('click',async()=>{
 $('exAyi').addEventListener('click',()=>{const t=$('exInst').value.trim(),l=$('exLink').value.trim();
   if(!t&&!l)return st('Qor sida aad rabto ama geli link.',true);
   location.hash='ayi';$('ayiIn').value=`Tusaale video ayaan helay${l?': '+l:''}.\nSidan ayaan rabaa: ${t}\nIi qor qorshe: skill-ka, script/lyrics sadar sadar, iyo ficilka jilaha + kamaradda sadar kasta.`;$('ayiSend').click();});
+// 🔗 Link -> clip: paste a TikTok link, the site fetches the video (or just its sound) and drops it into step 1.
+async function grab(kind){
+  const l=$('exLink').value.trim();if(!l)return st('Link-ga TikTok ku dheji marka hore.',true);
+  st(kind==='audio'?'Codka ayaa la soo qaadayaa…':'Video-ga ayaa la soo qaadayaa…');$('exGrabV').disabled=$('exGrabA').disabled=true;
+  try{let pw='';try{pw=localStorage.getItem('sig_pw')||'';}catch{}
+    const r=await fetch('/api/grab?kind='+kind+'&url='+encodeURIComponent(l),{headers:{'x-owner-pass':pw}});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||('Qalad '+r.status));}
+    const b=await r.blob();const title=decodeURIComponent(r.headers.get('x-title')||'tiktok');
+    const name=(title.replace(/[^\w\s-]/g,'').trim().slice(0,40)||'tiktok')+(kind==='audio'?'.mp3':'.mp4');
+    const f=new File([b],name,{type:kind==='audio'?'audio/mpeg':'video/mp4'});
+    const dt=new DataTransfer();dt.items.add(f);$('exFile').files=dt.files;
+    const u=URL.createObjectURL(b);
+    $('exGot').innerHTML=`✓ <b>${title.replace(/</g,'&lt;').slice(0,80)}</b> (${(b.size/1e6).toFixed(1)} MB) — tallaabada 1 waa la buuxiyay. <a href="${u}" download="${name}" style="color:#c9a2ff">⬇ Kaydi</a>`;
+    if(kind==='audio'){$('exGot').insertAdjacentHTML('beforeend',`<audio controls src="${u}" style="width:100%;margin-top:6px"></audio>`);}
+    st('Hadda qor sida aad rabto (tallaabada 2) kadibna riix 🎬 SAMEE VIDEO.');
+  }catch(e){st(e.message||String(e),true);}finally{$('exGrabV').disabled=$('exGrabA').disabled=false;}}
+$('exGrabV').addEventListener('click',()=>grab('video'));$('exGrabA').addEventListener('click',()=>grab('audio'));
+$('exLink').addEventListener('paste',()=>setTimeout(()=>{if(/tiktok\.com/i.test($('exLink').value))grab('video');},50));

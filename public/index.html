@@ -119,7 +119,10 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-g
       <p class="sub">Video aad ka heshay TikTok (ama cod) geli, dooro skill, kadib qor sida aad rabto. Jilaha ayaa jilaya sadar kasta oo codka uu sheegayo, kamarado badan iyo lyrics/captions leh.</p>
       <label class="sub" style="display:block;margin:6px 0">1 · Video-ga tusaalaha (TikTok → Share → <b>Save video</b>, kadib halkan ka dooro)</label>
       <input type="file" id="exFile" accept="video/*,audio/*">
-      <input type="text" id="exLink" placeholder="(ikhtiyaari) link-ga TikTok — AYI ayaa xasuusanaya" style="margin-top:8px">
+      <label class="sub" style="display:block;margin:10px 0 6px">…ama link-ga TikTok halkan ku dheji (Copy link)</label>
+      <input type="text" id="exLink" placeholder="https://vm.tiktok.com/…">
+      <div class="row"><button class="btn alt" id="exGrabV" type="button" style="flex:1">🔗 Soo qaad VIDEO + cod</button><button class="btn alt" id="exGrabA" type="button" style="flex:1">🎵 Cod kaliya (MP3)</button></div>
+      <div id="exGot" class="sub"></div>
       <label class="sub" style="display:block;margin:10px 0 6px">2 · Sida aad rabto u sheeg</label>
       <textarea id="exInst" placeholder="Tusaale: skill Blue Glow, codkan isku dar lyrics, kamarado badan, jilaagu ha jilo sheekada sadar sadar"></textarea>
       <div class="chips" id="exChips" style="margin:8px 0"></div>
